@@ -8,7 +8,7 @@
 
 @theme inline {
   --font-sans: "DB Heavent", var(--font-body), "Prompt", sans-serif;
-  --font-display: "DB Heavent", var(--font-body), "Prompt", sans-serif;
+  --font-display: var(--font-zoo), "Playpen Sans Thai", "Prompt", sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", monospace;
 
   --color-canvas: #EEF7FF;
@@ -52,7 +52,7 @@ html {
 }
 
 .font-display {
-  font-family: "DB Heavent", var(--font-body), "Prompt", sans-serif;
+  font-family: var(--font-zoo), "Playpen Sans Thai", "Prompt", sans-serif;
 }
 
 /* ===== Animal-pattern buttons in IN GLOBE brand colors ===== */

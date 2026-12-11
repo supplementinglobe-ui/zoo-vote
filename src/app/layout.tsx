@@ -1,8 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Prompt } from "next/font/google";
+import { JetBrains_Mono, Playpen_Sans_Thai, Prompt } from "next/font/google";
 import "./globals.css";
 
-// Brand guideline fallback for DB Heavent
+// Playful rounded Thai display font for zoo headings, badges, and buttons
+const playpenThai = Playpen_Sans_Thai({
+  variable: "--font-zoo",
+  subsets: ["thai", "latin"],
+  weight: ["500", "600", "700", "800"],
+});
+
+// Brand guideline fallback for DB Heavent (clean body text & forms)
 const prompt = Prompt({
   variable: "--font-body",
   subsets: ["thai", "latin"],
@@ -33,7 +40,7 @@ export default function RootLayout({
   return (
     <html
       lang="th"
-      className={`${prompt.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${playpenThai.variable} ${prompt.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full overflow-x-hidden bg-[#EEF7FF] text-[#0B2A52] font-sans selection:bg-[#01428D]/15 selection:text-[#01428D]">
         {children}
