@@ -376,20 +376,16 @@ export default function StageRevealClient({
                           className="text-center space-y-5 py-16"
                         >
                           <div className="mx-auto flex flex-wrap justify-center gap-2.5 max-w-xl">
-                            {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].slice(-Math.max(poolSize, 1)).map((r, i) => {
-                              const a = rankAnimal(r);
-                              return (
-                                <span
-                                  key={r}
-                                  className="bob inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-mono text-[#F5F9FF]"
-                                  style={{ animationDelay: `${i * -0.12}s` }}
-                                >
-                                  <span className={`w-3 h-3 rounded-full ring-1 ring-white/80 ${a.pattern}`} />
-                                  <span>#{r}</span>
-                                  <span className="text-lg leading-none">{a.emoji}</span>
-                                </span>
-                              );
-                            })}
+                            {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].slice(-Math.max(poolSize, 1)).map((r, i) => (
+                              <span
+                                key={r}
+                                className="bob inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-mono font-bold text-[#F5F9FF]"
+                                style={{ animationDelay: `${i * -0.12}s` }}
+                              >
+                                <span className={`w-4 h-4 rounded-full ring-1 ring-white/85 ${rankAnimal(r).pattern}`} />
+                                <span>#{r}</span>
+                              </span>
+                            ))}
                           </div>
                           <h2 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.03em]">
                             ประกาศผลรางวัล Top {poolSize}
@@ -412,10 +408,15 @@ export default function StageRevealClient({
                           }`}
                         >
                           {/* Curtain Wipe Portrait Reveal */}
-                          <div className={`sm:col-span-6 relative p-2 rounded-2xl ${rankAnimal(currentWinner.rank).pattern}`}>
-                            <span className="roar-in absolute -top-8 -right-6 z-10 text-7xl drop-shadow-lg" style={{ animationDelay: "0.45s" }}>
-                              {rankAnimal(currentWinner.rank).emoji}
-                            </span>
+                          <div className={`sm:col-span-6 relative p-2.5 rounded-2xl ${rankAnimal(currentWinner.rank).pattern}`}>
+                            {currentWinner.rank === 1 && (
+                              <span
+                                className="roar-in absolute -top-5 -right-5 z-10 w-14 h-14 rounded-full bg-[#F37021] text-white ring-4 ring-[#FFD89A] flex items-center justify-center shadow-xl"
+                                style={{ animationDelay: "0.4s" }}
+                              >
+                                <Crown size={30} weight="fill" />
+                              </span>
+                            )}
                             <motion.div
                               initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
                               animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
@@ -459,8 +460,6 @@ export default function StageRevealClient({
                               >
                                 {currentWinner.rank === 1 && <Crown size={16} weight="fill" className="inline -mt-0.5 mr-1" />}
                                 {currentWinner.rank === 1 ? "ชนะเลิศ อันดับที่ 1" : `รางวัลอันดับที่ ${currentWinner.rank}`}
-                                {" · "}
-                                {rankAnimal(currentWinner.rank).name}
                               </span>
                             </motion.div>
 
@@ -585,10 +584,7 @@ export default function StageRevealClient({
                                   {displayName(w)}
                                 </p>
                                 <p className="text-xs text-[#9DB7D6] truncate">
-                                  <span className="text-[#41B0FF] font-medium mr-1">
-                                    {rankAnimal(w.rank).name}
-                                  </span>
-                                  · {w.costume_name || w.full_name}
+                                  {w.costume_name || w.full_name}
                                 </p>
                               </div>
                               <span className="font-mono font-bold text-[#41B0FF] tabular-nums text-sm">
@@ -655,7 +651,7 @@ export default function StageRevealClient({
                           <div className="flex items-center justify-between gap-1 text-[11px] font-display font-semibold">
                             <span className={w.rank === 1 ? "text-[#F37021]" : "text-[#41B0FF]"}>
                               {w.rank === 1 && <Crown size={12} weight="fill" className="inline -mt-0.5 mr-1" />}
-                              อันดับ {w.rank} · {rankAnimal(w.rank).name}
+                              {w.rank === 1 ? "ชนะเลิศ อันดับ 1" : `อันดับที่ ${w.rank}`}
                             </span>
                           </div>
                           <p className="font-display font-semibold text-sm truncate">

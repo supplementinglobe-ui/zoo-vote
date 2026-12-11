@@ -36,19 +36,23 @@ export const RANK_ANIMALS = [
 
 export const rankAnimal = (rank: number) => RANK_ANIMALS[(Math.max(1, rank) - 1) % RANK_ANIMALS.length];
 
-/** Round animal-pattern medal with the animal + rank number. Size via className (w/h/text). */
+/** Round animal-pattern medal with rank number only (never clashes with contestant's costume). */
 export function RankBadge({ rank, className = "w-10 h-10 text-xl" }: { rank: number; className?: string }) {
   const a = rankAnimal(rank);
+  const isChamp = rank === 1;
   return (
     <span
-      title={`อันดับ ${rank} · ${a.name}`}
-      className={`relative inline-flex items-center justify-center rounded-full shrink-0 ring-2 ring-white shadow-md ${a.pattern} ${className}`}
+      title={`อันดับที่ ${rank}`}
+      className={`relative inline-flex items-center justify-center rounded-full shrink-0 ring-2 shadow-md ${
+        isChamp ? "ring-[#FFD89A]" : "ring-white"
+      } ${a.pattern} ${className}`}
     >
-      <span className="flex items-center justify-center w-[72%] h-[72%] rounded-full bg-white/85 leading-none">
-        <span className="text-[0.8em]">{a.emoji}</span>
-      </span>
-      <span className="absolute -bottom-1 -right-1 min-w-[1.5rem] h-6 px-1 rounded-full bg-[#01428D] text-white font-mono text-[11px] font-bold flex items-center justify-center ring-2 ring-white tabular-nums">
-        {rank}
+      <span
+        className={`flex items-center justify-center w-[68%] h-[68%] rounded-full font-mono font-extrabold leading-none tabular-nums shadow-xs ${
+          isChamp ? "bg-[#F37021] text-white" : "bg-white/92 text-[#01428D]"
+        }`}
+      >
+        <span className="text-[0.65em]">{rank}</span>
       </span>
     </span>
   );

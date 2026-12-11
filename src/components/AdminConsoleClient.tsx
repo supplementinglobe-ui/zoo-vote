@@ -1103,7 +1103,7 @@ export default function AdminConsoleClient() {
                           <RankBadge rank={currentRevealWinner.rank} className="w-11 h-11 text-xl" />
                           <div className="min-w-0">
                             <p className="font-display text-base font-semibold text-[#0B2A52]">
-                              อันดับที่ {currentRevealWinner.rank} ({rankAnimal(currentRevealWinner.rank).name}) — หมายเลข{" "}
+                              อันดับที่ {currentRevealWinner.rank} — หมายเลข{" "}
                               <span className="font-mono">
                                 {formatNumber(currentRevealWinner.number)}
                               </span>{" "}
@@ -1137,7 +1137,7 @@ export default function AdminConsoleClient() {
                         {revealedCount >= poolSize && poolSize > 0
                           ? "เปิดครบทุกอันดับแล้ว"
                           : nextRevealWinner
-                            ? `${rankAnimal(nextRevealWinner.rank).emoji} เปิดอันดับที่ ${nextRevealWinner.rank} (${rankAnimal(nextRevealWinner.rank).name}) — ${formatNumber(nextRevealWinner.number)} ${displayName(nextRevealWinner)}`
+                            ? `เปิดอันดับที่ ${nextRevealWinner.rank} — ${formatNumber(nextRevealWinner.number)} ${displayName(nextRevealWinner)}`
                             : "ยังไม่มีผู้เข้าประกวดที่มีรูป"}
                       </button>
 
@@ -1492,9 +1492,6 @@ export default function AdminConsoleClient() {
                                     <div className="inline-flex items-center gap-2.5">
                                       <span className={`w-1.5 h-10 rounded-full shrink-0 ${rankAnimal(item.rank).pattern}`} />
                                       <RankBadge rank={item.rank} className="w-10 h-10 text-lg" />
-                                      <span className="text-xs font-display font-semibold text-[#01428D] whitespace-nowrap">
-                                        {rankAnimal(item.rank).name}
-                                      </span>
                                     </div>
                                   ) : (
                                     <span className="inline-flex items-center justify-center w-8 h-8 rounded-md font-mono text-sm font-bold tabular-nums text-[#384863]">
