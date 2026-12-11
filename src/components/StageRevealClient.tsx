@@ -216,11 +216,11 @@ export default function StageRevealClient({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="grain-surface min-h-[100dvh] w-full relative overflow-hidden bg-[#012859] text-[#F5F9FF] flex flex-col select-none">
+      <div className="grain-surface min-h-[100dvh] w-full relative overflow-x-clip bg-[#012859] text-[#F5F9FF] flex flex-col select-none">
         <ZooBackdrop night />
         {/* Ambient drifting cinema spotlight */}
         <div
-          className="ambient-glow pointer-events-none absolute -inset-16 z-[1]"
+          className="ambient-glow pointer-events-none absolute inset-0 z-[1]"
           style={{
             backgroundImage:
               currentWinner?.rank === 1
@@ -231,20 +231,20 @@ export default function StageRevealClient({
         <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-40" />
 
         {/* Minimal Cinema Top Bar */}
-        <header className="relative z-10 px-6 sm:px-10 h-18 flex items-center justify-between border-b border-white/[0.08]">
-          <div className="flex items-center gap-3.5">
-            <InGlobeLogo variant="white_orange" showLab className="h-9 sm:h-11 w-auto shrink-0" />
-            <div className="border-l border-white/15 pl-3.5">
-              <h1 className="font-display text-lg sm:text-xl font-bold tracking-[-0.01em] text-[#F5F9FF] leading-tight">
+        <header className="relative z-10 px-3 sm:px-8 lg:px-10 py-2.5 sm:py-3 min-h-14 sm:min-h-18 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-white/[0.08] bg-[#012452]/55 backdrop-blur-sm">
+          <div className="flex items-center gap-3 min-w-0">
+            <InGlobeLogo variant="white_orange" showLab className="h-7 sm:h-10 w-auto shrink-0" />
+            <div className="hidden md:block min-w-0 border-l border-white/15 pl-3.5">
+              <h1 className="font-display text-lg lg:text-xl font-bold tracking-[-0.01em] text-[#F5F9FF] leading-tight truncate">
                 {settings?.event_title ?? "Zoo Costume Award"}
               </h1>
-              <p className="text-[11px] text-[#9DB7D6]">
+              <p className="text-[11px] text-[#9DB7D6] truncate">
                 บริษัท อิน โกลบ แลบบอราทอรี จำกัด
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 opacity-60 hover:opacity-100 transition-opacity">
+          <div className="flex items-center gap-1.5 opacity-95 sm:opacity-60 hover:opacity-100 transition-opacity shrink-0 max-w-full overflow-x-auto no-scrollbar">
             {(
               [
                 ["standby", "Standby"],
@@ -256,7 +256,7 @@ export default function StageRevealClient({
                 key={mode}
                 type="button"
                 onClick={() => void updateStage({ stage_mode: mode })}
-                className={`pressable px-3.5 py-1.5 rounded-full text-xs font-display font-semibold cursor-pointer ${
+                className={`pressable whitespace-nowrap shrink-0 px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-display font-semibold cursor-pointer ${
                   settings?.stage_mode === mode
                     ? "btn-giraffe"
                     : "bg-white/10 text-white/85 hover:bg-white/15"
@@ -275,7 +275,7 @@ export default function StageRevealClient({
                 }
               }}
               aria-label="สลับเต็มจอ"
-              className="pressable p-2 rounded-full bg-white/10 hover:bg-white/15 cursor-pointer"
+              className="pressable shrink-0 p-1.5 sm:p-2 rounded-full bg-white/10 hover:bg-white/15 cursor-pointer"
             >
               <ArrowsOut size={15} />
             </button>
@@ -283,7 +283,7 @@ export default function StageRevealClient({
         </header>
 
         {/* Main Stage Area */}
-        <main className="relative z-10 flex-1 flex items-center justify-center p-6 sm:p-10 lg:p-12">
+        <main className="relative z-10 flex-1 flex items-center justify-center p-4 sm:p-10 lg:p-12">
           {!snapshot || !settings ? (
             <p className="text-base text-[#9DB7D6]">กำลังเชื่อมต่อข้อมูลเวที...</p>
           ) : (
@@ -296,9 +296,9 @@ export default function StageRevealClient({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -12 }}
                   transition={{ duration: 0.35, ease: EASE_OUT }}
-                  className="max-w-5xl w-full grid md:grid-cols-12 gap-10 items-center"
+                  className="max-w-5xl w-full grid md:grid-cols-12 gap-6 sm:gap-10 items-center"
                 >
-                  <div className="md:col-span-7 space-y-7">
+                  <div className="md:col-span-7 min-w-0 space-y-5 sm:space-y-7">
                     <div className="inline-flex items-center gap-2 text-xs font-medium text-[#41B0FF]">
                       <span className="relative flex h-2 w-2">
                         {settings.voting_status === "open" && (
@@ -313,11 +313,11 @@ export default function StageRevealClient({
                           : "เตรียมพร้อมก่อนเปิดโหวต"}
                     </div>
 
-                    <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.01em] leading-[1.22] text-balance">
+                    <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.01em] leading-[1.22] text-balance">
                       สแกนชมชุดสวนสัตว์ และร่วมลุ้นรางวัล Top 10
                     </h2>
 
-                    <div className="rounded-xl bg-[#012E68]/82 backdrop-blur-md border border-[#41B0FF]/25 p-6 space-y-3">
+                    <div className="rounded-xl bg-[#012E68]/82 backdrop-blur-md border border-[#41B0FF]/25 p-4 sm:p-6 space-y-3">
                       <div className="flex items-baseline justify-between">
                         <span className="text-sm text-[#9DB7D6]">ผู้มีสิทธิลงคะแนนแล้ว</span>
                         <span className="font-mono text-3xl font-bold text-[#F5F9FF] tabular-nums">
@@ -346,17 +346,17 @@ export default function StageRevealClient({
                     initial={{ opacity: 0, scale: 0.94 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.45, delay: 0.1, ease: EASE_OUT }}
-                    className="md:col-span-5 flex flex-col items-center"
+                    className="md:col-span-5 min-w-0 flex flex-col items-center"
                   >
-                    <div className="p-4 rounded-2xl bg-white shadow-2xl">
+                    <div className="p-3 sm:p-4 rounded-2xl bg-white shadow-2xl">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={galleryQr}
                         alt="QR เข้าชมคลังภาพ"
-                        className="w-64 h-64 sm:w-72 sm:h-72"
+                        className="w-52 h-52 sm:w-72 sm:h-72"
                       />
                     </div>
-                    <p className="mt-4 font-mono text-xs text-[#9DB7D6]">{galleryUrl}</p>
+                    <p className="mt-3 sm:mt-4 font-mono text-xs text-[#9DB7D6] text-center break-all">{galleryUrl}</p>
                   </motion.div>
                 </motion.div>
               ) : settings.stage_mode === "reveal" ? (
@@ -367,9 +367,9 @@ export default function StageRevealClient({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.25 }}
-                  className="max-w-7xl w-full grid lg:grid-cols-12 gap-8 items-center"
+                  className="max-w-7xl w-full grid lg:grid-cols-12 gap-6 sm:gap-8 items-center"
                 >
-                  <div className="lg:col-span-8 flex flex-col items-center">
+                  <div className="lg:col-span-8 min-w-0 flex flex-col items-center">
                     <AnimatePresence mode="wait">
                       {!currentWinner ? (
                         <motion.div
@@ -406,20 +406,20 @@ export default function StageRevealClient({
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           exit={{ opacity: 0, y: -14, scale: 0.98 }}
                           transition={{ type: "spring", duration: 0.52, bounce: 0.12 }}
-                          className={`w-full max-w-3xl rounded-2xl p-6 sm:p-8 bg-[#012E68]/82 backdrop-blur-md border grid sm:grid-cols-12 gap-7 items-center ${
+                          className={`w-full max-w-3xl rounded-2xl p-4 sm:p-8 bg-[#012E68]/82 backdrop-blur-md border grid sm:grid-cols-12 gap-5 sm:gap-7 items-center ${
                             currentWinner.rank === 1
                               ? "border-[#F37021]/60 shadow-[0_0_100px_-15px_rgba(243,112,33,0.34)]"
                               : "border-[#41B0FF]/25"
                           }`}
                         >
                           {/* Curtain Wipe Portrait Reveal */}
-                          <div className={`sm:col-span-6 relative p-2.5 rounded-2xl ${rankAnimal(currentWinner.rank).pattern}`}>
+                          <div className={`sm:col-span-6 min-w-0 relative p-2.5 rounded-2xl ${rankAnimal(currentWinner.rank).pattern}`}>
                             {currentWinner.rank === 1 && (
                               <span
-                                className="roar-in absolute -top-5 -right-5 z-10 w-14 h-14 rounded-full bg-[#F37021] text-white ring-4 ring-[#FFD89A] flex items-center justify-center shadow-xl"
+                                className="roar-in absolute -top-3 -right-3 sm:-top-5 sm:-right-5 z-10 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-[#F37021] text-white ring-4 ring-[#FFD89A] flex items-center justify-center shadow-xl"
                                 style={{ animationDelay: "0.4s" }}
                               >
-                                <Crown size={30} weight="fill" />
+                                <Crown size={26} weight="fill" />
                               </span>
                             )}
                             <motion.div
@@ -477,7 +477,7 @@ export default function StageRevealClient({
                           </div>
 
                           {/* Staggered Winner Typography & Count-Up Score */}
-                          <div className="sm:col-span-6 space-y-5">
+                          <div className="sm:col-span-6 min-w-0 space-y-4 sm:space-y-5">
                             <motion.div
                               initial={{ opacity: 0, scale: 0.9, y: 8 }}
                               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -487,9 +487,9 @@ export default function StageRevealClient({
                                 bounce: 0.22,
                                 delay: 0.12,
                               }}
-                              className="inline-flex items-center gap-3"
+                              className="inline-flex flex-wrap items-center gap-3"
                             >
-                              <RankBadge rank={currentWinner.rank} className="w-16 h-16 text-3xl" />
+                              <RankBadge rank={currentWinner.rank} className="w-14 h-14 sm:w-16 sm:h-16 text-2xl sm:text-3xl" />
                               <span
                                 className={`px-3.5 py-1.5 rounded-full font-display text-sm font-semibold ${
                                   currentWinner.rank === 1
@@ -508,7 +508,7 @@ export default function StageRevealClient({
                               transition={{ duration: 0.42, delay: 0.2, ease: EASE_OUT }}
                               className="space-y-1"
                             >
-                              <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.01em] leading-[1.18] text-white">
+                              <h2 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.01em] leading-[1.18] text-white break-words">
                                 {displayName(currentWinner)}
                               </h2>
                               {currentWinner.nickname && (
@@ -549,7 +549,7 @@ export default function StageRevealClient({
                       )}
                     </AnimatePresence>
 
-                    <div className="mt-6 flex items-center gap-2.5 opacity-60 hover:opacity-100 transition-opacity">
+                    <div className="mt-6 flex items-center gap-2.5 opacity-90 sm:opacity-60 hover:opacity-100 transition-opacity">
                       <button
                         type="button"
                         disabled={revealedCount <= 0}
@@ -574,7 +574,7 @@ export default function StageRevealClient({
                   </div>
 
                   {/* Right Rail: Animated Hall of Fame */}
-                  <aside className="lg:col-span-4 rounded-2xl bg-[#012E68]/82 backdrop-blur-md border border-[#41B0FF]/25 p-5 space-y-2.5 max-h-[75dvh] overflow-y-auto">
+                  <aside className="lg:col-span-4 min-w-0 w-full rounded-2xl bg-[#012E68]/82 backdrop-blur-md border border-[#41B0FF]/25 p-4 sm:p-5 space-y-2.5 max-h-[75dvh] overflow-y-auto">
                     <div className="flex items-center justify-between pb-2.5 border-b border-white/10 text-xs text-[#9DB7D6]">
                       <span className="font-display font-medium text-[#F5F9FF]">
                         อันดับที่ประกาศแล้ว
@@ -646,8 +646,8 @@ export default function StageRevealClient({
                   transition={{ duration: 0.25 }}
                   className="max-w-7xl w-full space-y-6"
                 >
-                  <div className="flex items-baseline justify-between border-b border-white/10 pb-4">
-                    <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.01em] leading-[1.2]">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/10 pb-3 sm:pb-4">
+                    <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.01em] leading-[1.2]">
                       ผู้ชนะรางวัลการแต่งกายธีมสวนสัตว์ Top {poolSize}
                     </h2>
                     <span className="font-mono text-xs text-[#9DB7D6]">
@@ -655,7 +655,7 @@ export default function StageRevealClient({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
                     {top10.map((w, idx) => (
                       <motion.div
                         key={w.id}

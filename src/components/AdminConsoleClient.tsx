@@ -85,6 +85,8 @@ export default function AdminConsoleClient() {
   const [recActive, setRecActive] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
   const [recFacing, setRecFacing] = useState<"environment" | "user">("environment");
+  const [rearCameras, setRearCameras] = useState<MediaDeviceInfo[]>([]);
+  const [activeDeviceId, setActiveDeviceId] = useState<string | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const videoGalleryRef = useRef<HTMLInputElement>(null);
@@ -196,7 +198,7 @@ export default function AdminConsoleClient() {
       liveVideoRef.current.srcObject = recStreamRef.current;
       void liveVideoRef.current.play().catch(() => {});
     }
-  }, [recOpen, recFacing]);
+  }, [recOpen, recFacing, activeDeviceId]);
 
   function openBooth(c: Contestant) {
     stopRecorderCleanup();
@@ -269,7 +271,38 @@ export default function AdminConsoleClient() {
     return candidates.find((t) => MediaRecorder.isTypeSupported(t)) ?? "";
   }
 
-  async function openInAppRecorder(facing: "environment" | "user" = recFacing) {
+  function scoreRearCamera(label: string): number {
+    const l = label.toLowerCase();
+    let score = 0;
+    if (/tele|periscope|zoom|macro|depth|tof|\bir\b|monochrome/.test(l)) score -= 100;
+    if (/ultra\s*-?\s*wide|0\.[56]x/.test(l)) score -= 60;
+    if (/\bcamera2?\s*0\b/.test(l)) score += 80;
+    if (/\b(main|primary|wide|triple|dual|back camera)\b/.test(l)) score += 30;
+    const idx = l.match(/camera2?\s*(\d+)/);
+    if (idx) score -= Number(idx[1]) * 5;
+    return score;
+  }
+
+  async function resetTrackZoom(stream: MediaStream) {
+    const track = stream.getVideoTracks()[0];
+    if (!track || typeof track.getCapabilities !== "function") return;
+    try {
+      const caps = track.getCapabilities() as { zoom?: { min: number; max: number } };
+      if (caps.zoom && typeof caps.zoom.min === "number" && typeof caps.zoom.max === "number") {
+        const target = Math.max(caps.zoom.min, Math.min(1, caps.zoom.max));
+        await track.applyConstraints({
+          advanced: [{ zoom: target } as unknown as MediaTrackConstraintSet],
+        });
+      }
+    } catch {
+      // Ignore devices that reject zoom constraints
+    }
+  }
+
+  async function openInAppRecorder(
+    facing: "environment" | "user" = recFacing,
+    explicitDeviceId?: string
+  ) {
     setVideoError(null);
     if (
       typeof navigator === "undefined" ||
@@ -285,22 +318,71 @@ export default function AdminConsoleClient() {
       recStreamRef.current = null;
     }
 
+    // Request native landscape sensor dimensions so Android Camera2 doesn't crop or pick telephoto
+    const baseVideo = {
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      frameRate: { ideal: 24, max: 30 },
+    };
+
     try {
       let stream: MediaStream;
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: facing },
-            width: { ideal: 720 },
-            height: { ideal: 1280 },
-            frameRate: { ideal: 24, max: 30 },
-          },
+          video: explicitDeviceId
+            ? { ...baseVideo, deviceId: { exact: explicitDeviceId } }
+            : { ...baseVideo, facingMode: { ideal: facing } },
           audio: true,
         });
       } catch {
         stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
       }
+
+      if (facing === "environment" && navigator.mediaDevices.enumerateDevices) {
+        try {
+          const allVideo = (await navigator.mediaDevices.enumerateDevices()).filter(
+            (d) => d.kind === "videoinput"
+          );
+          const labeledRear = allVideo.filter(
+            (d) =>
+              /back|rear|environment/i.test(d.label) &&
+              !/front|user|selfie|facetime/i.test(d.label)
+          );
+          const rearPool =
+            labeledRear.length > 0
+              ? labeledRear
+              : allVideo.filter((d) => !/front|user|selfie|facetime/i.test(d.label));
+          const sortedRear = [...rearPool].sort(
+            (a, b) => scoreRearCamera(b.label) - scoreRearCamera(a.label)
+          );
+          setRearCameras(sortedRear);
+
+          const currentId = stream.getVideoTracks()[0]?.getSettings().deviceId;
+          const preferred = sortedRear[0];
+          if (!explicitDeviceId && preferred?.deviceId && preferred.deviceId !== currentId) {
+            // Stop initial stream first — Android Camera2 locks hardware to one stream at a time
+            stream.getTracks().forEach((t) => t.stop());
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: { ...baseVideo, deviceId: { exact: preferred.deviceId } },
+                audio: true,
+              });
+            } catch {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: { ...baseVideo, facingMode: { ideal: facing } },
+                audio: true,
+              });
+            }
+          }
+        } catch {
+          // Ignore device enumeration errors
+        }
+      }
+
+      await resetTrackZoom(stream);
+      const finalId = stream.getVideoTracks()[0]?.getSettings().deviceId ?? null;
       recStreamRef.current = stream;
+      setActiveDeviceId(finalId);
       setRecFacing(facing);
       setRecOpen(true);
       setRecSeconds(0);
@@ -2088,13 +2170,13 @@ export default function AdminConsoleClient() {
 
                   {recOpen ? (
                     <div className="space-y-2">
-                      <div className="relative aspect-[3/4] max-h-64 w-full rounded-xl overflow-hidden bg-[#021A38] border border-[#C2E0FA]">
+                      <div className="relative w-full h-72 rounded-xl overflow-hidden bg-[#021A38] border border-[#C2E0FA]">
                         <video
                           ref={liveVideoRef}
                           autoPlay
                           muted
                           playsInline
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain"
                         />
                         <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#021A38]/80 text-white font-mono text-xs font-bold tabular-nums">
                           {recActive && (
@@ -2103,18 +2185,43 @@ export default function AdminConsoleClient() {
                           {String(recSeconds).padStart(2, "0")} / 15 วิ
                         </div>
                         {!recActive && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void openInAppRecorder(
-                                recFacing === "environment" ? "user" : "environment"
-                              )
-                            }
-                            aria-label="สลับกล้องหน้าหลัง"
-                            className="pressable absolute top-2.5 right-2.5 p-2 rounded-full bg-[#021A38]/75 text-white hover:bg-[#021A38] cursor-pointer"
-                          >
-                            <ArrowsClockwise size={16} />
-                          </button>
+                          <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                            {recFacing === "environment" && rearCameras.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const idx = rearCameras.findIndex(
+                                    (c) => c.deviceId === activeDeviceId
+                                  );
+                                  const next =
+                                    rearCameras[(idx + 1) % rearCameras.length] ?? rearCameras[0];
+                                  if (next) void openInAppRecorder("environment", next.deviceId);
+                                }}
+                                aria-label="เปลี่ยนเลนส์กล้องหลัง"
+                                className="pressable px-2.5 py-1.5 rounded-full bg-[#021A38]/75 text-white hover:bg-[#021A38] text-[11px] font-display font-semibold cursor-pointer"
+                              >
+                                เลนส์{" "}
+                                {(Math.max(
+                                  0,
+                                  rearCameras.findIndex((c) => c.deviceId === activeDeviceId)
+                                ) +
+                                  1)}
+                                /{rearCameras.length}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void openInAppRecorder(
+                                  recFacing === "environment" ? "user" : "environment"
+                                )
+                              }
+                              aria-label="สลับกล้องหน้าหลัง"
+                              className="pressable p-2 rounded-full bg-[#021A38]/75 text-white hover:bg-[#021A38] cursor-pointer"
+                            >
+                              <ArrowsClockwise size={16} />
+                            </button>
+                          </div>
                         )}
                         <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20">
                           <div
