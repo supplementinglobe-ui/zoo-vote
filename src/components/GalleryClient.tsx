@@ -25,9 +25,11 @@ import {
   Leaf,
   MagnifyingGlass,
   PawPrint,
+  Play,
   SignOut,
   SlidersHorizontal,
   Ticket,
+  VideoCamera,
   X,
 } from "@phosphor-icons/react";
 import {
@@ -96,6 +98,7 @@ export default function GalleryClient() {
   const [pendingVoteTarget, setPendingVoteTarget] = useState<PublicContestant | null>(null);
 
   const [previewContestant, setPreviewContestant] = useState<PublicContestant | null>(null);
+  const [previewMode, setPreviewMode] = useState<"photo" | "video">("photo");
   const [confirmTarget, setConfirmTarget] = useState<PublicContestant | null>(null);
   const [voteBusy, setVoteBusy] = useState(false);
   const [toast, setToast] = useState<{ text: string; tone: "ok" | "err" } | null>(null);
@@ -266,6 +269,7 @@ export default function GalleryClient() {
   const stepPreview = useCallback(
     (delta: number) => {
       if (filtered.length <= 1 || previewIndex < 0) return;
+      setPreviewMode("photo");
       setPreviewContestant(filtered[(previewIndex + delta + filtered.length) % filtered.length]);
     },
     [filtered, previewIndex]
@@ -802,7 +806,10 @@ export default function GalleryClient() {
                   >
                     <button
                       type="button"
-                      onClick={() => setPreviewContestant(c)}
+                      onClick={() => {
+                        setPreviewMode("photo");
+                        setPreviewContestant(c);
+                      }}
                       className={`relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-[#E3EAF2] text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#01428D] focus-visible:ring-offset-2 transition-shadow duration-200 group-hover:shadow-[0_14px_30px_-14px_rgba(1,66,141,0.28)] ${
                         isSelected
                           ? "ring-2 ring-[#01428D] ring-offset-2 ring-offset-[#F4F9FF]"
@@ -820,6 +827,12 @@ export default function GalleryClient() {
                         <PawPrint size={11} weight="fill" className="text-[#41B0FF]" />
                         {formatNumber(c.number)}
                       </span>
+                      {c.video_url && (
+                        <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#01428D]/88 text-white text-[10px] font-display font-semibold shadow-sm">
+                          <Play size={10} weight="fill" className="text-[#41B0FF]" />
+                          คลิป 15 วิ
+                        </span>
+                      )}
                       <AnimatePresence>
                         {isSelected && (
                           <motion.span
@@ -1026,12 +1039,23 @@ export default function GalleryClient() {
                     if (Math.abs(dx) > 48) stepPreview(dx < 0 ? 1 : -1);
                   }}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={previewContestant.photo_url}
-                    alt={displayName(previewContestant)}
-                    className="w-full h-full object-contain"
-                  />
+                  {previewMode === "video" && previewContestant.video_url ? (
+                    <video
+                      key={previewContestant.video_url}
+                      src={previewContestant.video_url}
+                      controls
+                      playsInline
+                      autoPlay
+                      className="w-full h-full object-contain bg-black"
+                    />
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={previewContestant.photo_url}
+                      alt={displayName(previewContestant)}
+                      className="w-full h-full object-contain"
+                    />
+                  )}
                   <div className="absolute top-3 left-3 flex items-center gap-1.5">
                     <span className="px-2.5 py-1 rounded-full bg-[#01428D]/90 text-[#F4F9FF] font-mono text-sm font-bold tabular-nums">
                       {formatNumber(previewContestant.number)}
@@ -1074,6 +1098,34 @@ export default function GalleryClient() {
                     </>
                   )}
                 </div>
+
+                {previewContestant.video_url && (
+                  <div className="px-3.5 pt-3 flex items-center justify-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewMode("photo")}
+                      className={`pressable flex-1 py-1.5 rounded-full font-display text-xs font-semibold cursor-pointer ${
+                        previewMode === "photo"
+                          ? "bg-[#01428D] text-white"
+                          : "bg-[#EEF7FF] text-[#01428D] border border-[#C2E0FA]"
+                      }`}
+                    >
+                      รูปภาพ
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewMode("video")}
+                      className={`pressable flex-1 py-1.5 rounded-full font-display text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                        previewMode === "video"
+                          ? "bg-[#01428D] text-white"
+                          : "bg-[#EEF7FF] text-[#01428D] border border-[#C2E0FA]"
+                      }`}
+                    >
+                      <VideoCamera size={14} weight="fill" />
+                      คลิปแนะนำตัว (≤15 วิ)
+                    </button>
+                  </div>
+                )}
 
                 <div className="p-3.5 sm:p-5 flex items-center justify-between gap-3 shrink-0">
                   <div className="min-w-0">

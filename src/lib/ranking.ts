@@ -66,6 +66,7 @@ export async function getResultsSnapshot(): Promise<ResultsSnapshot> {
       full_name: c.full_name,
       costume_name: c.costume_name,
       photo_url: c.photo_url,
+      video_url: c.video_url,
       tie_break_priority: c.tie_break_priority,
       total_score: t?.total_score ?? 0,
       exec_score: t?.exec_score ?? 0,

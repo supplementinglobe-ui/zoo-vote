@@ -62,6 +62,20 @@ export async function PATCH(
       body.tie_break_priority !== undefined && Number.isInteger(nextPrio)
         ? nextPrio
         : cur.tie_break_priority;
+    const hasVideoUrl = body.video_url !== undefined;
+    const videoUrl = hasVideoUrl
+      ? typeof body.video_url === "string" && body.video_url.startsWith("https://")
+        ? body.video_url.trim()
+        : null
+      : cur.video_url;
+    const videoPath =
+      body.video_path !== undefined
+        ? typeof body.video_path === "string"
+          ? body.video_path.trim() || null
+          : null
+        : hasVideoUrl && videoUrl === null
+          ? null
+          : cur.video_path;
 
     const rows = (await sql`
       update contestants
@@ -71,10 +85,16 @@ export async function PATCH(
           costume_name = ${costumeName},
           is_active = ${isActive},
           tie_break_priority = ${tieBreakPriority},
+          video_url = ${videoUrl},
+          video_path = ${videoPath},
           updated_at = now()
       where id = ${id}
       returning *
     `) as Record<string, unknown>[];
+
+    if (hasVideoUrl && cur.video_url && cur.video_url !== videoUrl) {
+      await del(cur.video_url).catch(() => {});
+    }
 
     return NextResponse.json({ contestant: mapContestant(rows[0]) });
   } catch (err) {
@@ -103,10 +123,12 @@ export async function DELETE(
   try {
     const sql = getSql();
     const rows = (await sql`
-      delete from contestants where id = ${id} returning photo_url
+      delete from contestants where id = ${id} returning photo_url, video_url
     `) as Record<string, unknown>[];
-    const oldUrl = rows[0]?.photo_url ? String(rows[0].photo_url) : null;
-    if (oldUrl) await del(oldUrl).catch(() => {});
+    const oldPhoto = rows[0]?.photo_url ? String(rows[0].photo_url) : null;
+    const oldVideo = rows[0]?.video_url ? String(rows[0].video_url) : null;
+    if (oldPhoto) await del(oldPhoto).catch(() => {});
+    if (oldVideo) await del(oldVideo).catch(() => {});
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("DELETE /api/admin/contestants/[id] error:", err);

@@ -21,6 +21,8 @@ export interface Contestant {
   costume_name: string | null;
   photo_url: string | null;
   photo_path: string | null;
+  video_url: string | null;
+  video_path: string | null;
   tie_break_priority: number;
   is_active: boolean;
   created_at: string;
@@ -35,6 +37,7 @@ export interface PublicContestant {
   full_name: string;
   costume_name: string | null;
   photo_url: string;
+  video_url: string | null;
 }
 
 export interface Voter {
@@ -64,6 +67,7 @@ export interface RankedContestant {
   full_name: string;
   costume_name: string | null;
   photo_url: string | null;
+  video_url: string | null;
   tie_break_priority: number;
   total_score: number;
   exec_score: number;

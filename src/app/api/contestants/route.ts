@@ -11,7 +11,7 @@ export async function GET() {
         Record<string, unknown>[]
       >,
       sql`
-        select id, number, nickname, prefix, full_name, costume_name, photo_url
+        select id, number, nickname, prefix, full_name, costume_name, photo_url, video_url
         from contestants
         where is_active = true and photo_url is not null
         order by number asc
@@ -31,6 +31,7 @@ export async function GET() {
       full_name: String(r.full_name),
       costume_name: r.costume_name == null ? null : String(r.costume_name),
       photo_url: String(r.photo_url),
+      video_url: r.video_url == null ? null : String(r.video_url),
     }));
 
     return NextResponse.json({

@@ -7,6 +7,8 @@ import {
   CaretLeft,
   CaretRight,
   Crown,
+  Image as ImageIcon,
+  Play,
 } from "@phosphor-icons/react";
 import {
   displayName,
@@ -58,6 +60,7 @@ export default function StageRevealClient({
   galleryQr: string;
 }) {
   const [snapshot, setSnapshot] = useState<ResultsSnapshot | null>(null);
+  const [videoWinnerId, setVideoWinnerId] = useState<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const lastCelebratedRankRef = useRef<number | null>(null);
 
@@ -164,6 +167,8 @@ export default function StageRevealClient({
 
   const revealedList =
     revealedCount > 0 ? top10.slice(Math.max(0, poolSize - revealedCount)) : [];
+
+  const showWinnerVideo = currentWinner !== null && videoWinnerId === currentWinner.id;
 
   useEffect(() => {
     if (currentWinner && currentWinner.rank <= 3) {
@@ -423,17 +428,51 @@ export default function StageRevealClient({
                               transition={{ duration: 0.62, ease: EASE_OUT }}
                               className="relative aspect-[3/4] rounded-xl overflow-hidden bg-black/50 border border-white/10"
                             >
-                              {currentWinner.photo_url && (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={currentWinner.photo_url}
-                                  alt={displayName(currentWinner)}
-                                  className="w-full h-full object-cover"
+                              {showWinnerVideo && currentWinner.video_url ? (
+                                <video
+                                  key={currentWinner.video_url}
+                                  src={currentWinner.video_url}
+                                  controls
+                                  playsInline
+                                  autoPlay
+                                  className="w-full h-full object-contain bg-black"
                                 />
+                              ) : (
+                                currentWinner.photo_url && (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={currentWinner.photo_url}
+                                    alt={displayName(currentWinner)}
+                                    className="w-full h-full object-cover"
+                                  />
+                                )
                               )}
                               <span className="absolute top-3 left-3 px-3 py-1 rounded-md bg-[#021A38]/85 text-[#F5F9FF] font-mono text-lg font-bold tabular-nums">
                                 {formatNumber(currentWinner.number)}
                               </span>
+                              {currentWinner.video_url && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setVideoWinnerId((cur) =>
+                                      cur === currentWinner.id ? null : currentWinner.id
+                                    )
+                                  }
+                                  className="pressable absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#01428D]/90 hover:bg-[#01428D] text-white font-display text-xs font-semibold shadow-lg cursor-pointer"
+                                >
+                                  {showWinnerVideo ? (
+                                    <>
+                                      <ImageIcon size={14} weight="fill" />
+                                      ดูรูปภาพ
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Play size={14} weight="fill" className="text-[#41B0FF]" />
+                                      เล่นคลิป 15 วิ
+                                    </>
+                                  )}
+                                </button>
+                              )}
                             </motion.div>
                           </div>
 

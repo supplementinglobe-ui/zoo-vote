@@ -37,6 +37,8 @@ export function mapContestant(row: Record<string, unknown>): Contestant {
     costume_name: row.costume_name == null ? null : String(row.costume_name),
     photo_url: row.photo_url == null ? null : String(row.photo_url),
     photo_path: row.photo_path == null ? null : String(row.photo_path),
+    video_url: row.video_url == null ? null : String(row.video_url),
+    video_path: row.video_path == null ? null : String(row.video_path),
     tie_break_priority: Number(row.tie_break_priority ?? 0),
     is_active: Boolean(row.is_active),
     created_at: String(row.created_at ?? ""),

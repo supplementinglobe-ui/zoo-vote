@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { upload as uploadBlob } from "@vercel/blob/client";
 import QRCode from "qrcode";
 import {
   ArrowCounterClockwise,
@@ -19,6 +20,7 @@ import {
   DownloadSimple,
   Eye,
   EyeSlash,
+  FilmStrip,
   Images,
   MagnifyingGlass,
   MonitorPlay,
@@ -29,6 +31,7 @@ import {
   SlidersHorizontal,
   Trash,
   Trophy,
+  VideoCamera,
   Warning,
   X,
 } from "@phosphor-icons/react";
@@ -74,8 +77,12 @@ export default function AdminConsoleClient() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [photoSaving, setPhotoSaving] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [videoBusy, setVideoBusy] = useState(false);
+  const [videoError, setVideoError] = useState<string | null>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
+  const videoCameraRef = useRef<HTMLInputElement>(null);
+  const videoGalleryRef = useRef<HTMLInputElement>(null);
 
   const [voterNames, setVoterNames] = useState("");
   const [voterRole, setVoterRole] = useState<VoterRole>("executive");
@@ -155,6 +162,7 @@ export default function AdminConsoleClient() {
     setPendingBlob(null);
     setPreviewUrl(null);
     setPhotoError(null);
+    setVideoError(null);
   }
 
   function closeBooth() {
@@ -163,6 +171,132 @@ export default function AdminConsoleClient() {
     setPendingBlob(null);
     setPreviewUrl(null);
     setPhotoError(null);
+    setVideoError(null);
+  }
+
+  function readVideoDuration(file: File): Promise<number> {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const vid = document.createElement("video");
+      vid.preload = "metadata";
+      vid.onloadedmetadata = () => {
+        const d = vid.duration;
+        URL.revokeObjectURL(url);
+        resolve(Number.isFinite(d) ? d : 0);
+      };
+      vid.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("อ่านไฟล์วิดีโอไม่สำเร็จ กรุณาใช้ MP4/MOV/WebM"));
+      };
+      vid.src = url;
+    });
+  }
+
+  async function handleVideoPick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !boothTarget) return;
+    setVideoError(null);
+
+    if (file.size > 30 * 1024 * 1024) {
+      setVideoError("ไฟล์คลิปใหญ่เกิน 30 MB กรุณาถ่ายให้สั้นลงหรือลดความละเอียด");
+      return;
+    }
+
+    setVideoBusy(true);
+    try {
+      const duration = await readVideoDuration(file);
+      if (duration > 15.5) {
+        setVideoError(
+          `คลิปยาว ${Math.ceil(duration)} วินาที กรุณาถ่ายหรือตัดให้ไม่เกิน 15 วินาที`
+        );
+        return;
+      }
+
+      const ext = file.type.includes("quicktime")
+        ? "mov"
+        : file.type.includes("webm")
+          ? "webm"
+          : "mp4";
+      const pathname = `zoo-videos/c-${boothTarget.number}-${Date.now()}.${ext}`;
+      const blob = await uploadBlob(pathname, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/blob-upload",
+      });
+
+      const res = await fetch(`/api/admin/contestants/${boothTarget.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ video_url: blob.url, video_path: blob.pathname }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setVideoError(data.error || "บันทึกคลิปไม่สำเร็จ");
+        return;
+      }
+      setBoothTarget(data.contestant);
+      setContestants((prev) =>
+        prev.map((item) => (item.id === boothTarget.id ? data.contestant : item))
+      );
+      notify(`อัปโหลดคลิปหมายเลข ${formatNumber(boothTarget.number)} แล้ว`);
+      void loadAll();
+    } catch (err) {
+      setVideoError(err instanceof Error ? err.message : "อัปโหลดคลิปไม่สำเร็จ");
+    } finally {
+      setVideoBusy(false);
+    }
+  }
+
+  async function handleDeleteVideo() {
+    if (!boothTarget?.video_url) return;
+    if (!window.confirm(`ยืนยันลบคลิปแนะนำตัวของหมายเลข ${formatNumber(boothTarget.number)}?`)) {
+      return;
+    }
+    setVideoBusy(true);
+    setVideoError(null);
+    try {
+      const res = await fetch(`/api/admin/contestants/${boothTarget.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ video_url: null, video_path: null }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setBoothTarget(data.contestant);
+        setContestants((prev) =>
+          prev.map((item) => (item.id === boothTarget.id ? data.contestant : item))
+        );
+        notify(`ลบคลิปหมายเลข ${formatNumber(boothTarget.number)} แล้ว`);
+        void loadAll();
+      }
+    } finally {
+      setVideoBusy(false);
+    }
+  }
+
+  async function handleResetVotes() {
+    const count = snapshot?.stats.voted_voters ?? 0;
+    if (
+      !window.confirm(
+        `ยืนยันล้างผลโหวตทั้งหมด (${count} โหวต) และรีเซ็ตหน้าจอเวทีกลับ Standby?\n(รายชื่อ รูปถ่าย คลิป และบัตร QR ผู้มีสิทธิโหวตจะยังอยู่ครบ)`
+      )
+    ) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch("/api/admin/results", { method: "DELETE" });
+      if (res.ok) {
+        const updated: ResultsSnapshot = await res.json();
+        setSnapshot(updated);
+        notify("รีเซ็ตผลโหวตทั้งหมดเรียบร้อยแล้ว");
+        void loadAll();
+      } else {
+        notify("รีเซ็ตผลโหวตไม่สำเร็จ");
+      }
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function handleFilePick(e: React.ChangeEvent<HTMLInputElement>) {
@@ -885,15 +1019,23 @@ export default function AdminConsoleClient() {
                                 {c.full_name}
                               </p>
                             )}
-                            <p className="text-xs mt-1 truncate">
-                              {c.costume_name ? (
-                                <span className="text-[#01428D] font-medium">{c.costume_name}</span>
-                              ) : c.photo_url ? (
-                                <span className="text-[#384863]">ถ่ายรูปแล้ว</span>
-                              ) : (
-                                <span className="text-[#384863]/70">รอถ่ายรูป</span>
+                            <div className="flex items-center gap-1.5 mt-1 min-w-0">
+                              <p className="text-xs truncate">
+                                {c.costume_name ? (
+                                  <span className="text-[#01428D] font-medium">{c.costume_name}</span>
+                                ) : c.photo_url ? (
+                                  <span className="text-[#384863]">ถ่ายรูปแล้ว</span>
+                                ) : (
+                                  <span className="text-[#384863]/70">รอถ่ายรูป</span>
+                                )}
+                              </p>
+                              {c.video_url && (
+                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#E3F1FF] text-[#01428D] text-[10px] font-semibold shrink-0">
+                                  <VideoCamera size={10} weight="fill" />
+                                  คลิป
+                                </span>
                               )}
-                            </p>
+                            </div>
                           </button>
 
                           <div className="flex flex-col items-end gap-1.5 shrink-0">
@@ -1024,6 +1166,26 @@ export default function AdminConsoleClient() {
                             บันทึก
                           </button>
                         </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-[#D6E4F2] flex flex-wrap items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-[#B42318]">
+                            ล้างผลโหวตหลังทดลองใช้
+                          </p>
+                          <p className="text-[11px] text-[#384863]">
+                            ลบเฉพาะคะแนนโหวตและรีเซ็ตจอเวที (รูป คลิป และบัตร QR ยังอยู่ครบ)
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleResetVotes()}
+                          className="pressable inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#B42318]/40 bg-[#B42318]/5 text-[#B42318] hover:bg-[#B42318] hover:text-white font-display text-xs font-semibold disabled:opacity-40 cursor-pointer shrink-0"
+                        >
+                          <ArrowCounterClockwise size={14} />
+                          รีเซ็ตผลโหวตทั้งหมด
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -1440,14 +1602,25 @@ export default function AdminConsoleClient() {
                         เรียงตามคะแนนรวม → ลำดับที่ปรับกรณีคะแนนเท่ากัน → คะแนนจากผู้บริหาร → เวลาถึงยอดก่อน
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => void loadAll()}
-                      className="pressable btn-giraffe inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#D6E4F2] text-xs font-medium cursor-pointer"
-                    >
-                      <ArrowsClockwise size={14} />
-                      อัปเดตคะแนน
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleResetVotes()}
+                        className="pressable inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#B42318]/40 bg-white text-[#B42318] hover:bg-[#B42318] hover:text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                      >
+                        <ArrowCounterClockwise size={14} />
+                        รีเซ็ตผลโหวต
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void loadAll()}
+                        className="pressable btn-giraffe inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#D6E4F2] text-xs font-medium cursor-pointer"
+                      >
+                        <ArrowsClockwise size={14} />
+                        อัปเดตคะแนน
+                      </button>
+                    </div>
                   </div>
 
                   <div className="rounded-xl bg-white/94 backdrop-blur-xs border border-[#D6E4F2] overflow-x-auto">
@@ -1714,6 +1887,74 @@ export default function AdminConsoleClient() {
                   >
                     {photoSaving ? "กำลังบันทึก..." : "บันทึกรูปและข้อมูล"}
                   </button>
+                </div>
+
+                {/* Short Intro Video Section (<= 15s, direct upload to Vercel Blob) */}
+                <div className="pt-3 border-t border-[#D6E4F2] space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#01428D]">
+                      <VideoCamera size={15} weight="fill" />
+                      คลิปแนะนำตัวสั้นๆ (ไม่เกิน 15 วินาที)
+                    </span>
+                    {boothTarget.video_url && (
+                      <button
+                        type="button"
+                        disabled={videoBusy}
+                        onClick={() => void handleDeleteVideo()}
+                        className="pressable text-[11px] text-[#B42318] hover:underline cursor-pointer"
+                      >
+                        ลบคลิป
+                      </button>
+                    )}
+                  </div>
+
+                  {boothTarget.video_url && (
+                    <video
+                      src={boothTarget.video_url}
+                      controls
+                      playsInline
+                      className="w-full max-h-48 rounded-xl bg-[#021A38] border border-[#D6E4F2]"
+                    />
+                  )}
+
+                  <input
+                    ref={videoCameraRef}
+                    type="file"
+                    accept="video/*"
+                    capture="environment"
+                    className="hidden"
+                    onChange={handleVideoPick}
+                  />
+                  <input
+                    ref={videoGalleryRef}
+                    type="file"
+                    accept="video/*"
+                    className="hidden"
+                    onChange={handleVideoPick}
+                  />
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={videoBusy}
+                      onClick={() => videoCameraRef.current?.click()}
+                      className="pressable btn-zebra py-2 px-3 rounded-full font-display text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    >
+                      <VideoCamera size={15} />
+                      {videoBusy ? "กำลังอัปโหลด..." : "อัดคลิป (≤15 วิ)"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={videoBusy}
+                      onClick={() => videoGalleryRef.current?.click()}
+                      className="pressable btn-giraffe py-2 px-3 rounded-full border border-[#D6E4F2] font-display text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                    >
+                      <FilmStrip size={15} />
+                      เลือกคลิปจากเครื่อง
+                    </button>
+                  </div>
+
+                  {videoError && <p className="text-xs text-[#B42318] font-medium">{videoError}</p>}
                 </div>
               </motion.div>
             </motion.div>
