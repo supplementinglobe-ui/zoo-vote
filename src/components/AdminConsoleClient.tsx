@@ -826,14 +826,14 @@ export default function AdminConsoleClient() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="grain-surface min-h-[100dvh] relative bg-[#EEF7FF] text-[#0B2A52] pb-20">
+      <div className="grain-surface min-h-[100dvh] relative overflow-x-clip bg-[#EEF7FF] text-[#0B2A52] pb-20">
         <ZooBackdrop subtle />
         {/* Single-line Sticky Navigation */}
         <nav className="sticky top-0 z-30 bg-white/92 sm:bg-white/88 backdrop-blur-md border-b border-[#C2E0FA]">
           <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <Link href="/" className="shrink-0" aria-label="กลับหน้าคลังภาพ IN GLOBE">
-                <InGlobeLogo variant="blue" className="h-7 sm:h-9 w-auto" />
+                <InGlobeLogo variant="blue" className="h-6 sm:h-9 w-auto" />
               </Link>
               <div className="hidden sm:block min-w-0 border-l border-[#D6E4F2] pl-3">
                 <span className="font-display text-sm sm:text-base font-bold tracking-[-0.01em] block truncate leading-tight">
@@ -850,11 +850,11 @@ export default function AdminConsoleClient() {
                 href="/stage"
                 target="_blank"
                 rel="noreferrer"
-                className="pressable btn-zebra inline-flex items-center gap-1.5 h-10 px-3 sm:px-3.5 rounded-full font-display text-xs sm:text-sm font-semibold whitespace-nowrap"
+                className="pressable btn-zebra inline-flex items-center gap-1 sm:gap-1.5 h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-full font-display text-xs sm:text-sm font-semibold whitespace-nowrap"
               >
-                <MonitorPlay size={16} />
+                <MonitorPlay size={15} />
                 <span>จอเวที</span>
-                <ArrowSquareOut size={13} />
+                <ArrowSquareOut size={13} className="hidden sm:inline" />
               </a>
               <button
                 type="button"
@@ -910,7 +910,7 @@ export default function AdminConsoleClient() {
           </div>
         </nav>
 
-        <main className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        <main className="relative z-10 max-w-[1360px] mx-auto px-3 sm:px-6 pt-5 sm:pt-6 space-y-6">
           {loading || !snapshot || !settings ? (
             <div className="space-y-4">
               <div className="h-20 rounded-xl bg-[#E3EAF2] animate-pulse" />
@@ -1115,7 +1115,7 @@ export default function AdminConsoleClient() {
                       )}
                     </div>
 
-                    <div className="inline-flex p-1 rounded-lg bg-[#E7E7E7] gap-1 self-start sm:self-auto">
+                    <div className="inline-flex max-w-full overflow-x-auto no-scrollbar p-1 rounded-lg bg-[#E7E7E7] gap-1 self-start sm:self-auto">
                       {(
                         [
                           ["missing", `ยังไม่ถ่าย (${activeContestants.length - photoDoneCount})`],
@@ -1252,25 +1252,25 @@ export default function AdminConsoleClient() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={{ duration: 0.18, ease: EASE_OUT }}
-                  className="grid lg:grid-cols-12 gap-6 items-start"
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start"
                 >
-                  <div className="lg:col-span-6 space-y-5">
+                  <div className="min-w-0 lg:col-span-6 space-y-5">
                     <div className="grid grid-cols-2 divide-x divide-[#D6E4F2] rounded-xl bg-white/94 backdrop-blur-xs border border-[#D6E4F2]">
-                      <div className="p-4 sm:p-5">
-                        <p className="text-xs text-[#384863]">ผู้มีสิทธิลงคะแนนแล้ว</p>
+                      <div className="p-3.5 sm:p-5 min-w-0">
+                        <p className="text-xs text-[#384863] truncate">ผู้มีสิทธิลงคะแนนแล้ว</p>
                         <p className="font-mono text-2xl sm:text-3xl font-bold text-[#0B2A52] tabular-nums mt-1">
                           {snapshot.stats.voted_voters}
-                          <span className="text-base font-normal text-[#384863]">
+                          <span className="text-sm sm:text-base font-normal text-[#384863]">
                             {" "}
                             / {snapshot.stats.total_voters}
                           </span>
                         </p>
                       </div>
-                      <div className="p-4 sm:p-5">
-                        <p className="text-xs text-[#384863]">ผู้เข้าประกวดที่มีรูป</p>
+                      <div className="p-3.5 sm:p-5 min-w-0">
+                        <p className="text-xs text-[#384863] truncate">ผู้เข้าประกวดที่มีรูป</p>
                         <p className="font-mono text-2xl sm:text-3xl font-bold text-[#01428D] tabular-nums mt-1">
                           {snapshot.stats.photographed_contestants}
-                          <span className="text-base font-normal text-[#384863]">
+                          <span className="text-sm sm:text-base font-normal text-[#384863]">
                             {" "}
                             / {snapshot.stats.total_contestants}
                           </span>
@@ -1278,10 +1278,10 @@ export default function AdminConsoleClient() {
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-white/94 backdrop-blur-xs border border-[#D6E4F2] p-5 space-y-5">
+                    <div className="rounded-xl bg-white/94 backdrop-blur-xs border border-[#D6E4F2] p-4 sm:p-5 space-y-5">
                       <div className="space-y-2">
                         <p className="text-xs font-medium text-[#0B2A52]">สถานะการโหวต</p>
-                        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2]">
+                        <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2]">
                           {(
                             [
                               ["preparing", "เตรียมงาน", "bg-[#0B2A52]"],
@@ -1299,7 +1299,7 @@ export default function AdminConsoleClient() {
                                   void patchSettings({ voting_status: status });
                                   notify(`เปลี่ยนสถานะเป็น "${label}" แล้ว`);
                                 }}
-                                className={`relative py-2.5 px-3 rounded-md font-display text-sm font-semibold cursor-pointer transition-colors ${
+                                className={`relative py-2.5 px-1.5 sm:px-3 rounded-md font-display text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
                                   isCur ? "text-white" : "text-[#384863] hover:text-[#0B2A52]"
                                 }`}
                               >
@@ -1324,13 +1324,13 @@ export default function AdminConsoleClient() {
                         >
                           ชื่อหัวข้อกิจกรรม
                         </label>
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 min-w-0">
                           <input
                             id="event-title"
                             type="text"
                             value={titleDraft}
                             onChange={(e) => setTitleDraft(e.target.value)}
-                            className="flex-1 px-3 py-2.5 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-base sm:text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
+                            className="flex-1 min-w-0 w-full px-3 py-2.5 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-base sm:text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
                           />
                           <button
                             type="button"
@@ -1339,7 +1339,7 @@ export default function AdminConsoleClient() {
                               void patchSettings({ event_title: titleDraft.trim() });
                               notify("บันทึกชื่อกิจกรรมแล้ว");
                             }}
-                            className="pressable btn-zebra px-5 py-2.5 rounded-full font-display text-sm font-semibold cursor-pointer"
+                            className="pressable btn-zebra shrink-0 px-4 sm:px-5 py-2.5 rounded-full font-display text-sm font-semibold cursor-pointer"
                           >
                             บันทึก
                           </button>
@@ -1369,9 +1369,9 @@ export default function AdminConsoleClient() {
                   </div>
 
                   {/* Stage Remote Control with Sliding Pill */}
-                  <div className="lg:col-span-6 rounded-xl bg-white/94 backdrop-blur-xs border border-[#D6E4F2] p-5 space-y-5">
+                  <div className="min-w-0 lg:col-span-6 rounded-xl bg-white/94 backdrop-blur-xs border border-[#D6E4F2] p-4 sm:p-5 space-y-5">
                     <div className="flex items-start justify-between gap-3">
-                      <div>
+                      <div className="min-w-0">
                         <h2 className="font-display text-base font-semibold text-[#0B2A52]">
                           รีโมตควบคุมจอเวที (/stage)
                         </h2>
@@ -1390,7 +1390,7 @@ export default function AdminConsoleClient() {
                       </a>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2]">
+                    <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2]">
                       {(
                         [
                           ["standby", "Standby QR"],
@@ -1405,7 +1405,7 @@ export default function AdminConsoleClient() {
                             type="button"
                             disabled={busy}
                             onClick={() => void patchSettings({ stage_mode: mode })}
-                            className={`relative py-2 px-2 rounded-md font-display text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+                            className={`relative py-2 px-1.5 sm:px-2 rounded-md font-display text-[11px] sm:text-sm font-semibold cursor-pointer transition-colors ${
                               active ? "text-white" : "text-[#384863] hover:text-[#0B2A52]"
                             }`}
                           >
@@ -1422,7 +1422,7 @@ export default function AdminConsoleClient() {
                       })}
                     </div>
 
-                    <div className="rounded-lg bg-[#E3F1FF] border border-[#A0D7FF] p-4 space-y-1">
+                    <div className="rounded-lg bg-[#E3F1FF] border border-[#A0D7FF] p-3.5 sm:p-4 space-y-1">
                       <div className="flex items-center justify-between text-xs text-[#01428D] font-medium">
                         <span>สถานะบนจอเวทีตอนนี้</span>
                         <span className="font-mono tabular-nums">
@@ -1439,10 +1439,10 @@ export default function AdminConsoleClient() {
                           แสดงกระดานสรุปผู้ชนะ Top {poolSize} ครบทุกท่าน
                         </p>
                       ) : currentRevealWinner ? (
-                        <div className="flex items-center gap-3 pt-1">
+                        <div className="flex items-center gap-3 pt-1 min-w-0">
                           <RankBadge rank={currentRevealWinner.rank} className="w-11 h-11 text-xl" />
-                          <div className="min-w-0">
-                            <p className="font-display text-base font-semibold text-[#0B2A52]">
+                          <div className="min-w-0 flex-1">
+                            <p className="font-display text-sm sm:text-base font-semibold text-[#0B2A52] break-words">
                               อันดับที่ {currentRevealWinner.rank} — หมายเลข{" "}
                               <span className="font-mono">
                                 {formatNumber(currentRevealWinner.number)}
@@ -1472,7 +1472,7 @@ export default function AdminConsoleClient() {
                             stage_revealed_count: Math.min(poolSize, revealedCount + 1),
                           })
                         }
-                        className="pressable btn-leopard w-full py-3.5 px-5 rounded-full font-display text-sm sm:text-base font-semibold disabled:opacity-40 cursor-pointer"
+                        className="pressable btn-leopard w-full py-3.5 px-4 sm:px-5 rounded-full font-display text-sm sm:text-base font-semibold disabled:opacity-40 cursor-pointer break-words"
                       >
                         {revealedCount >= poolSize && poolSize > 0
                           ? "เปิดครบทุกอันดับแล้ว"
@@ -1491,7 +1491,7 @@ export default function AdminConsoleClient() {
                               stage_revealed_count: Math.max(0, revealedCount - 1),
                             })
                           }
-                          className="pressable btn-giraffe py-2.5 rounded-full border border-[#D6E4F2] text-sm font-medium disabled:opacity-35 cursor-pointer"
+                          className="pressable btn-giraffe py-2.5 px-2.5 rounded-full border border-[#D6E4F2] text-xs sm:text-sm font-medium disabled:opacity-35 cursor-pointer"
                         >
                           ย้อนกลับ 1 อันดับ
                         </button>
@@ -1504,7 +1504,7 @@ export default function AdminConsoleClient() {
                               stage_revealed_count: 0,
                             })
                           }
-                          className="pressable btn-giraffe py-2.5 rounded-full border border-[#D6E4F2] text-sm font-medium disabled:opacity-35 inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="pressable btn-giraffe py-2.5 px-2.5 rounded-full border border-[#D6E4F2] text-xs sm:text-sm font-medium disabled:opacity-35 inline-flex items-center justify-center gap-1 cursor-pointer"
                         >
                           <ArrowCounterClockwise size={15} />
                           ปิดม่านเริ่มใหม่
@@ -1538,7 +1538,7 @@ export default function AdminConsoleClient() {
                           ทุกคนเลือกผู้เข้าประกวดได้ 1 ท่าน เปลี่ยนใจได้ก่อนปิดโหวต และกำหนดน้ำหนักคะแนนแยกตามกลุ่มได้
                         </p>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <a
                           href="/admin/voters/print"
                           target="_blank"
@@ -1560,8 +1560,8 @@ export default function AdminConsoleClient() {
                       </div>
                     </div>
 
-                    <div className="grid md:grid-cols-12 gap-4">
-                      <div className="md:col-span-8 space-y-1.5">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                      <div className="min-w-0 md:col-span-8 space-y-1.5">
                         <label
                           htmlFor="voter-names"
                           className="block text-xs font-medium text-[#0B2A52]"
@@ -1579,7 +1579,7 @@ export default function AdminConsoleClient() {
                         />
                       </div>
 
-                      <div className="md:col-span-4 space-y-3">
+                      <div className="min-w-0 md:col-span-4 space-y-3">
                         <div className="space-y-1.5">
                           <span className="block text-xs font-medium text-[#0B2A52]">
                             กลุ่มผู้โหวต
