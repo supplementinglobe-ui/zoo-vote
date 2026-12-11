@@ -178,7 +178,7 @@ function AdminLoginForm() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="กรอกรหัสผ่าน"
-                  className="w-full px-3.5 py-3 rounded-lg bg-white border border-[#D6E4F2] text-sm text-[#0B2A52] placeholder:text-[#384863]/70 focus:outline-none focus:border-[#01428D] focus:ring-2 focus:ring-[#01428D]/15"
+                  className="w-full px-3.5 py-3 rounded-xl bg-white border border-[#D6E4F2] text-base sm:text-sm text-[#0B2A52] placeholder:text-[#384863]/70 focus:outline-none focus:border-[#01428D] focus:ring-2 focus:ring-[#01428D]/15"
                 />
                 {error && (
                   <p className="text-xs text-[#B42318] font-medium pt-0.5">{error}</p>

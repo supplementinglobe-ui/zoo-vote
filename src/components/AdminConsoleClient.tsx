@@ -517,28 +517,28 @@ export default function AdminConsoleClient() {
       <div className="grain-surface min-h-[100dvh] relative bg-[#EEF7FF] text-[#0B2A52] pb-20">
         <ZooBackdrop subtle />
         {/* Single-line Sticky Navigation */}
-        <nav className="sticky top-0 z-30 bg-white/88 backdrop-blur-md border-b border-[#C2E0FA]">
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+        <nav className="sticky top-0 z-30 bg-white/92 sm:bg-white/88 backdrop-blur-md border-b border-[#C2E0FA]">
+          <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
               <Link href="/" className="shrink-0" aria-label="กลับหน้าคลังภาพ IN GLOBE">
-                <InGlobeLogo variant="blue" className="h-8 sm:h-9 w-auto" />
+                <InGlobeLogo variant="blue" className="h-7 sm:h-9 w-auto" />
               </Link>
-              <div className="min-w-0 border-l border-[#D6E4F2] pl-3">
+              <div className="hidden sm:block min-w-0 border-l border-[#D6E4F2] pl-3">
                 <span className="font-display text-sm sm:text-base font-bold tracking-[-0.01em] block truncate leading-tight">
                   ศูนย์จัดการงานปีใหม่
                 </span>
-                <span className="hidden sm:block text-[11px] text-[#384863] truncate">
+                <span className="hidden md:block text-[11px] text-[#384863] truncate">
                   บริษัท อิน โกลบ แลบบอราทอรี จำกัด
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <a
                 href="/stage"
                 target="_blank"
                 rel="noreferrer"
-                className="pressable btn-zebra inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full font-display text-xs sm:text-sm font-semibold whitespace-nowrap"
+                className="pressable btn-zebra inline-flex items-center gap-1.5 h-10 px-3 sm:px-3.5 rounded-full font-display text-xs sm:text-sm font-semibold whitespace-nowrap"
               >
                 <MonitorPlay size={16} />
                 <span>จอเวที</span>
@@ -548,7 +548,7 @@ export default function AdminConsoleClient() {
                 type="button"
                 onClick={() => void loadAll()}
                 aria-label="รีเฟรชข้อมูล"
-                className="pressable btn-giraffe p-2 rounded-full border border-[#D6E4F2] text-[#384863] hover:text-[#0B2A52] cursor-pointer"
+                className="pressable btn-giraffe w-10 h-10 inline-flex items-center justify-center rounded-full border border-[#D6E4F2] text-[#384863] hover:text-[#0B2A52] cursor-pointer"
               >
                 <ArrowsClockwise size={17} />
               </button>
@@ -556,7 +556,7 @@ export default function AdminConsoleClient() {
                 type="button"
                 onClick={handleLogout}
                 aria-label="ออกจากระบบ"
-                className="pressable btn-giraffe p-2 rounded-full border border-[#D6E4F2] text-[#384863] hover:text-[#B42318] cursor-pointer"
+                className="pressable btn-giraffe w-10 h-10 inline-flex items-center justify-center rounded-full border border-[#D6E4F2] text-[#384863] hover:text-[#B42318] cursor-pointer"
               >
                 <SignOut size={17} />
               </button>
@@ -564,7 +564,7 @@ export default function AdminConsoleClient() {
           </div>
 
           {/* Animated Sliding Tab Bar */}
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto border-t border-[#D6E4F2]/70">
+          <div className="max-w-[1360px] mx-auto px-3 sm:px-6 flex gap-1 overflow-x-auto no-scrollbar border-t border-[#D6E4F2]/70">
             {(
               [
                 ["booth", `ถ่ายรูป & รายชื่อ (${photoDoneCount}/${activeContestants.length})`, Camera],
@@ -711,7 +711,7 @@ export default function AdminConsoleClient() {
                                 value={newNickname}
                                 onChange={(e) => setNewNickname(e.target.value)}
                                 placeholder="เช่น นนท์"
-                                className="w-full px-3 py-2 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
+                                className="w-full px-3 py-2 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-base sm:text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
                               />
                             </div>
                             <div className="space-y-1.5">
@@ -728,7 +728,7 @@ export default function AdminConsoleClient() {
                                 value={newFullName}
                                 onChange={(e) => setNewFullName(e.target.value)}
                                 placeholder="กรอกชื่อ-นามสกุล"
-                                className="w-full px-3 py-2 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
+                                className="w-full px-3 py-2 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-base sm:text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
                               />
                             </div>
                             <button
@@ -756,7 +756,7 @@ export default function AdminConsoleClient() {
                                 placeholder={
                                   "กวาง, กัญญ์ไอริณ ภัทรฐิตินนท์\nภูมิ, ศรัณย์กร อมรรัตนศิริกุล"
                                 }
-                                className="w-full p-3 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
+                                className="w-full p-3 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-base sm:text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
                               />
                             </div>
                             <button
@@ -789,7 +789,7 @@ export default function AdminConsoleClient() {
                         value={cSearch}
                         onChange={(e) => setCSearch(e.target.value)}
                         placeholder="พิมพ์หมายเลข 01–64 หรือชื่อเล่น"
-                        className="w-full pl-9 pr-8 py-2.5 rounded-lg bg-white border border-[#D6E4F2] text-sm focus:outline-none focus:border-[#01428D] focus:ring-2 focus:ring-[#01428D]/15"
+                        className="w-full pl-9 pr-8 py-2.5 rounded-lg bg-white border border-[#D6E4F2] text-base sm:text-sm focus:outline-none focus:border-[#01428D] focus:ring-2 focus:ring-[#01428D]/15"
                       />
                       {cSearch && (
                         <button
@@ -1010,7 +1010,7 @@ export default function AdminConsoleClient() {
                             type="text"
                             value={titleDraft}
                             onChange={(e) => setTitleDraft(e.target.value)}
-                            className="flex-1 px-3 py-2.5 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
+                            className="flex-1 px-3 py-2.5 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-base sm:text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
                           />
                           <button
                             type="button"
@@ -1235,7 +1235,7 @@ export default function AdminConsoleClient() {
                           value={voterNames}
                           onChange={(e) => setVoterNames(e.target.value)}
                           placeholder={"คุณสมชาย (MD)\nคุณวิไล (รองกรรมการ)\nกรรมการรับเชิญ 1"}
-                          className="w-full p-3 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
+                          className="w-full p-3 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-base sm:text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
                         />
                       </div>
 
@@ -1293,7 +1293,7 @@ export default function AdminConsoleClient() {
                               onChange={(e) =>
                                 setVoterWeight(Math.max(1, Number(e.target.value) || 1))
                               }
-                              className="w-full px-3 py-2 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] font-mono text-sm font-bold tabular-nums focus:outline-none focus:bg-white focus:border-[#01428D]"
+                              className="w-full px-3 py-2 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] font-mono text-base sm:text-sm font-bold tabular-nums focus:outline-none focus:bg-white focus:border-[#01428D]"
                             />
                           </div>
                           <button
@@ -1348,7 +1348,7 @@ export default function AdminConsoleClient() {
                                     onClick={() =>
                                       void handleUpdateVoterWeight(v, v.vote_weight - 1)
                                     }
-                                    className="w-6 h-6 rounded-md border border-[#D6E4F2] text-xs hover:bg-[#F4F9FF] cursor-pointer"
+                                    className="pressable w-8 h-8 rounded-full border border-[#D6E4F2] text-sm font-semibold hover:bg-[#F4F9FF] cursor-pointer"
                                   >
                                     -
                                   </button>
@@ -1360,7 +1360,7 @@ export default function AdminConsoleClient() {
                                     onClick={() =>
                                       void handleUpdateVoterWeight(v, v.vote_weight + 1)
                                     }
-                                    className="w-6 h-6 rounded-md border border-[#D6E4F2] text-xs hover:bg-[#F4F9FF] cursor-pointer"
+                                    className="pressable w-8 h-8 rounded-full border border-[#D6E4F2] text-sm font-semibold hover:bg-[#F4F9FF] cursor-pointer"
                                   >
                                     +
                                   </button>
@@ -1550,7 +1550,7 @@ export default function AdminConsoleClient() {
                                         disabled={!prevSame || busy}
                                         onClick={() => void handleTieSwap(idx, idx - 1)}
                                         aria-label="เลื่อนอันดับขึ้น"
-                                        className="pressable p-1.5 rounded-md border border-[#D6E4F2] bg-white hover:bg-[#F4F9FF] disabled:opacity-30 cursor-pointer"
+                                        className="pressable p-2 rounded-full border border-[#D6E4F2] bg-white hover:bg-[#F4F9FF] disabled:opacity-30 cursor-pointer"
                                       >
                                         <ArrowUp size={15} />
                                       </button>
@@ -1559,7 +1559,7 @@ export default function AdminConsoleClient() {
                                         disabled={!nextSame || busy}
                                         onClick={() => void handleTieSwap(idx, idx + 1)}
                                         aria-label="เลื่อนอันดับลง"
-                                        className="pressable p-1.5 rounded-md border border-[#D6E4F2] bg-white hover:bg-[#F4F9FF] disabled:opacity-30 cursor-pointer"
+                                        className="pressable p-2 rounded-full border border-[#D6E4F2] bg-white hover:bg-[#F4F9FF] disabled:opacity-30 cursor-pointer"
                                       >
                                         <ArrowDown size={15} />
                                       </button>
@@ -1597,7 +1597,7 @@ export default function AdminConsoleClient() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 24, scale: 0.98 }}
                 transition={{ type: "spring", duration: 0.36, bounce: 0.08 }}
-                className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 space-y-4 max-h-[92dvh] overflow-y-auto border border-[#D6E4F2] shadow-2xl"
+                className="w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6 space-y-4 max-h-[92dvh] overflow-y-auto border border-[#D6E4F2] shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -1688,7 +1688,7 @@ export default function AdminConsoleClient() {
                     value={costumeInput}
                     onChange={(e) => setCostumeInput(e.target.value)}
                     placeholder="เช่น ยีราฟ, สิงโต, หมีแพนด้า"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] text-base sm:text-sm focus:outline-none focus:bg-white focus:border-[#01428D]"
                   />
                 </div>
 

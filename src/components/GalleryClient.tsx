@@ -389,11 +389,11 @@ export default function GalleryClient() {
         <ZooBackdrop />
 
         {/* Single-line sticky navigation with Spring Scroll Progress Hairline */}
-        <nav className="sticky top-0 z-30 h-16 bg-white/86 backdrop-blur-md border-b border-[#C2E0FA]">
-          <div className="max-w-[1360px] h-full mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <InGlobeLogo variant="blue" className="h-8 sm:h-9 w-auto shrink-0" />
-              <span className="font-display text-sm sm:text-base font-bold tracking-[-0.01em] truncate">
+        <nav className="sticky top-0 z-30 h-14 sm:h-16 bg-white/92 sm:bg-white/86 backdrop-blur-md border-b border-[#C2E0FA]">
+          <div className="max-w-[1360px] h-full mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <InGlobeLogo variant="blue" className="h-7 sm:h-9 w-auto shrink-0" />
+              <span className="hidden sm:inline font-display text-sm sm:text-base font-bold tracking-[-0.01em] truncate">
                 {eventTitle}
               </span>
               <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-[#384863] pl-2 border-l border-[#D6E4F2] shrink-0">
@@ -407,12 +407,12 @@ export default function GalleryClient() {
               </span>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => void loadData()}
                 aria-label="รีเฟรชรายการ"
-                className="pressable btn-giraffe p-2 rounded-full border border-[#D6E4F2] hover:border-[#01428D]/40 cursor-pointer"
+                className="pressable btn-giraffe w-10 h-10 inline-flex items-center justify-center rounded-full border border-[#D6E4F2] hover:border-[#01428D]/40 cursor-pointer"
               >
                 <ArrowsClockwise size={17} />
               </button>
@@ -426,7 +426,7 @@ export default function GalleryClient() {
                     setCodeError(null);
                     setCodeModalOpen(true);
                   }}
-                  className="pressable btn-zebra inline-flex items-center gap-1.5 px-4 py-2 rounded-full font-display text-sm font-semibold whitespace-nowrap cursor-pointer"
+                  className="pressable btn-zebra inline-flex items-center gap-1.5 h-10 px-3.5 sm:px-4 rounded-full font-display text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer"
                 >
                   <Key size={16} />
                   <span>กรอกรหัสโหวต</span>
@@ -435,9 +435,10 @@ export default function GalleryClient() {
                 <button
                   type="button"
                   onClick={handleVoterLogout}
-                  className="pressable btn-giraffe inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#D6E4F2] text-xs font-medium cursor-pointer"
+                  aria-label="ออกจากโหมดผู้โหวต"
+                  className="pressable btn-giraffe inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-full border border-[#D6E4F2] text-xs font-medium cursor-pointer"
                 >
-                  <SignOut size={15} />
+                  <SignOut size={16} />
                   <span className="hidden sm:inline">ออก</span>
                 </button>
               )}
@@ -452,10 +453,10 @@ export default function GalleryClient() {
         </nav>
 
         {/* Botanical Hero */}
-        <section className="relative z-10 overflow-hidden bg-white/62 backdrop-blur-[3px] border-b border-[#C2E0FA]/80">
-          <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 pt-8 pb-7 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-2.5 max-w-[60ch]">
-              <div className="flex items-center gap-2 text-xs text-[#01428D] font-medium">
+        <section className="relative z-10 overflow-hidden bg-white/70 sm:bg-white/62 sm:backdrop-blur-[3px] border-b border-[#C2E0FA]/80">
+          <div className="relative z-10 max-w-[1360px] mx-auto px-3 sm:px-6 pt-5 pb-5 sm:pt-8 sm:pb-7 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
+            <div className="space-y-2 max-w-[60ch]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#01428D] font-medium">
                 <span>งานเลี้ยงปีใหม่ บริษัท อิน โกลบ แลบบอราทอรี จำกัด</span>
                 <span className="md:hidden text-[#384863]">·</span>
                 <span className="md:hidden inline-flex items-center gap-1.5 text-[#384863]">
@@ -464,12 +465,12 @@ export default function GalleryClient() {
                 </span>
               </div>
 
-              <div className="overflow-hidden pb-1">
+              <div className="overflow-hidden pb-0.5">
                 <motion.h1
                   initial={{ y: "100%", opacity: 0 }}
                   animate={{ y: "0%", opacity: 1 }}
                   transition={{ duration: 0.62, ease: EASE_OUT }}
-                  className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.01em] leading-[1.24] text-balance text-[#01428D]"
+                  className="font-display text-2xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.01em] leading-[1.24] text-balance text-[#01428D]"
                 >
                   ผู้เข้าประกวดธีมสวนสัตว์
                 </motion.h1>
@@ -508,7 +509,7 @@ export default function GalleryClient() {
                     if (e.target.value) setRangeFilter("all");
                   }}
                   placeholder="ค้นหาเลข 01–64 หรือชื่อเล่น"
-                  className="w-full pl-9 pr-8 py-2.5 rounded-lg bg-white border border-[#D6E4F2] text-sm text-[#0B2A52] placeholder:text-[#384863]/75 focus:outline-none focus:border-[#01428D] focus:ring-2 focus:ring-[#01428D]/15"
+                  className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-white border border-[#D6E4F2] text-base sm:text-sm text-[#0B2A52] placeholder:text-[#384863]/75 focus:outline-none focus:border-[#01428D] focus:ring-2 focus:ring-[#01428D]/15"
                 />
                 {search && (
                   <button
@@ -548,7 +549,7 @@ export default function GalleryClient() {
         </div>
 
         {/* Main Content */}
-        <main className="relative z-10 flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 pt-7 pb-16 space-y-7">
+        <main className="relative z-10 flex-1 max-w-[1360px] w-full mx-auto px-3 sm:px-6 pt-5 sm:pt-7 pb-14 sm:pb-16 space-y-5 sm:space-y-7">
           {/* Active Voter Session Strip */}
           <AnimatePresence>
             {voter && (
@@ -634,7 +635,7 @@ export default function GalleryClient() {
 
           {/* Quick Number-Range Filter Chips */}
           {contestants.length > 20 && !search.trim() && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 -mx-1 px-1">
               {(
                 [
                   ["all", `ทั้งหมด (${contestants.length})`],
@@ -647,10 +648,10 @@ export default function GalleryClient() {
                   key={key}
                   type="button"
                   onClick={() => setRangeFilter(key)}
-                  className={`pressable px-3.5 py-1.5 rounded-full font-mono text-xs font-semibold cursor-pointer ${
+                  className={`pressable shrink-0 min-h-[38px] px-3.5 py-1.5 rounded-full font-mono text-xs font-semibold cursor-pointer ${
                     rangeFilter === key
                       ? "bg-[#01428D] text-white shadow-xs"
-                      : "bg-white/90 text-[#0B2A52] border border-[#C2E0FA] hover:border-[#01428D]/40"
+                      : "bg-white/95 text-[#0B2A52] border border-[#C2E0FA] hover:border-[#01428D]/40"
                   }`}
                 >
                   {label}
@@ -782,23 +783,22 @@ export default function GalleryClient() {
               )}
             </motion.div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-7 sm:gap-x-6 sm:gap-y-9">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3 gap-y-4 sm:gap-x-6 sm:gap-y-8">
               {filtered.map((c, idx) => {
                 const isSelected = voter?.voted_contestant_id === c.id;
                 return (
                   <motion.article
                     key={c.id}
                     layout="position"
-                    initial={{ opacity: 0, y: 20, scale: 0.97 }}
+                    initial={{ opacity: 0, y: 16, scale: 0.98 }}
                     whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                    viewport={{ once: true, amount: 0.12 }}
-                    whileHover={{ y: -5 }}
+                    viewport={{ once: true, amount: 0.08 }}
                     transition={{
-                      duration: 0.38,
-                      delay: Math.min((idx % 8) * 0.04, 0.28),
+                      duration: 0.34,
+                      delay: Math.min((idx % 6) * 0.035, 0.2),
                       ease: EASE_OUT,
                     }}
-                    className="group flex flex-col rounded-2xl bg-white/92 backdrop-blur-sm p-2.5 shadow-[0_10px_28px_-14px_rgba(1,66,141,0.22)] ring-1 ring-[#C2E0FA]"
+                    className="group flex flex-col rounded-2xl bg-white/95 p-2 sm:p-2.5 shadow-[0_10px_28px_-14px_rgba(1,66,141,0.22)] ring-1 ring-[#C2E0FA]"
                   >
                     <button
                       type="button"
@@ -836,42 +836,42 @@ export default function GalleryClient() {
                       </AnimatePresence>
                     </button>
 
-                    <div className="pt-3 px-0.5 flex-1 flex flex-col justify-between gap-3">
-                      <div className="space-y-0.5">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <h2 className="font-display text-base sm:text-[17px] font-bold text-[#0B2A52] leading-snug truncate">
-                            {displayName(c)}
-                          </h2>
-                          {c.costume_name && (
-                            <span className="text-xs text-[#01428D] font-medium truncate shrink-0 max-w-[50%]">
-                              {c.costume_name}
-                            </span>
+                      <div className="pt-2.5 sm:pt-3 px-0.5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-3">
+                        <div className="space-y-0.5">
+                          <div className="flex items-baseline justify-between gap-1.5">
+                            <h2 className="font-display text-sm sm:text-[17px] font-bold text-[#0B2A52] leading-snug truncate">
+                              {displayName(c)}
+                            </h2>
+                            {c.costume_name && (
+                              <span className="text-[11px] sm:text-xs text-[#01428D] font-medium truncate shrink-0 max-w-[46%]">
+                                {c.costume_name}
+                              </span>
+                            )}
+                          </div>
+                          {c.nickname && (
+                            <p className="text-[11px] sm:text-xs text-[#384863] truncate">{c.full_name}</p>
                           )}
                         </div>
-                        {c.nickname && (
-                          <p className="text-xs text-[#384863] truncate">{c.full_name}</p>
+
+                        {canVoteNow && (
+                          <button
+                            type="button"
+                            disabled={isSelected}
+                            onClick={() => setConfirmTarget(c)}
+                            className={`pressable w-full min-h-[42px] py-2 px-3 rounded-full font-display text-xs sm:text-sm font-semibold whitespace-nowrap ${
+                              isSelected
+                                ? "btn-giraffe text-[#01428D] border border-[#A0D7FF] cursor-default"
+                                : "btn-leopard cursor-pointer"
+                            }`}
+                          >
+                            {isSelected
+                              ? "กำลังเลือกท่านนี้"
+                              : voter?.voted_contestant_id
+                                ? "ย้ายมาโหวต"
+                                : "โหวตท่านนี้"}
+                          </button>
                         )}
                       </div>
-
-                      {canVoteNow && (
-                        <button
-                          type="button"
-                          disabled={isSelected}
-                          onClick={() => setConfirmTarget(c)}
-                          className={`pressable w-full py-2 px-3 rounded-full font-display text-sm font-semibold whitespace-nowrap ${
-                            isSelected
-                              ? "btn-giraffe text-[#01428D] border border-[#A0D7FF] cursor-default"
-                              : "btn-leopard cursor-pointer"
-                          }`}
-                        >
-                          {isSelected
-                            ? "กำลังเลือกท่านนี้"
-                            : voter?.voted_contestant_id
-                              ? "ย้ายมาโหวต"
-                              : "โหวตท่านนี้"}
-                        </button>
-                      )}
-                    </div>
                   </motion.article>
                 );
               })}
@@ -879,9 +879,15 @@ export default function GalleryClient() {
           )}
         </main>
 
-        {/* Clean minimal footer */}
-        <footer className="relative z-10 border-t border-[#C2E0FA] bg-white/85 backdrop-blur-sm py-5">
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#384863]">
+        {/* Clean minimal footer (extra bottom safe space when floating voter bar is active) */}
+        <footer
+          className={`relative z-10 border-t border-[#C2E0FA] bg-white/90 sm:bg-white/85 pt-5 ${
+            voter
+              ? "pb-[calc(5.25rem+env(safe-area-inset-bottom))] sm:pb-20"
+              : "pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+          }`}
+        >
+          <div className="max-w-[1360px] mx-auto px-3 sm:px-6 flex flex-wrap items-center justify-between gap-2 text-xs text-[#384863]">
             <span>บริษัท อิน โกลบ แลบบอราทอรี จำกัด · Every formula is our innovation. · New Year Zoo Costume Award</span>
             <Link
               href="/admin"
@@ -950,12 +956,18 @@ export default function GalleryClient() {
                     <input
                       id="voter-code-input"
                       type="text"
+                      inputMode="text"
+                      autoComplete="one-time-code"
+                      autoCapitalize="characters"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      maxLength={10}
                       autoFocus
                       required
                       value={codeInput}
                       onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
                       placeholder="A7K3M9"
-                      className="w-full px-3.5 py-3 rounded-lg bg-[#F4F9FF] border border-[#D6E4F2] font-mono text-center text-lg font-bold tracking-[0.25em] uppercase text-[#0B2A52] focus:outline-none focus:bg-white focus:border-[#01428D] focus:ring-2 focus:ring-[#01428D]/15"
+                      className="w-full px-3.5 py-3 rounded-xl bg-[#F4F9FF] border border-[#D6E4F2] font-mono text-center text-lg font-bold tracking-[0.25em] uppercase text-[#0B2A52] focus:outline-none focus:bg-white focus:border-[#01428D] focus:ring-2 focus:ring-[#01428D]/15"
                     />
                     {codeError && (
                       <motion.p
@@ -998,11 +1010,11 @@ export default function GalleryClient() {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.96, y: 8 }}
                 transition={{ type: "spring", duration: 0.36, bounce: 0.1 }}
-                className="w-full max-w-md bg-white rounded-2xl overflow-hidden shadow-2xl border border-[#D6E4F2]"
+                className="w-full max-w-md max-h-[92dvh] flex flex-col bg-white rounded-2xl overflow-hidden shadow-2xl border border-[#D6E4F2]"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div
-                  className="relative aspect-[3/4] max-h-[68dvh] w-full bg-[#0B2A52] select-none"
+                  className="relative flex-1 min-h-0 aspect-[3/4] max-h-[60dvh] sm:max-h-[68dvh] w-full bg-[#0B2A52] select-none"
                   onTouchStart={(e) => {
                     touchStartXRef.current = e.touches[0]?.clientX ?? null;
                   }}
@@ -1034,7 +1046,7 @@ export default function GalleryClient() {
                     type="button"
                     onClick={() => setPreviewContestant(null)}
                     aria-label="ปิดภาพขยาย"
-                    className="pressable absolute top-3 right-3 p-2 rounded-full bg-[#0B2A52]/75 text-white hover:bg-[#0B2A52] cursor-pointer"
+                    className="pressable absolute top-3 right-3 w-10 h-10 inline-flex items-center justify-center rounded-full bg-[#0B2A52]/75 text-white hover:bg-[#0B2A52] cursor-pointer"
                   >
                     <X size={18} />
                   </button>
@@ -1044,7 +1056,7 @@ export default function GalleryClient() {
                         type="button"
                         onClick={() => stepPreview(-1)}
                         aria-label="ผู้เข้าประกวดก่อนหน้า"
-                        className="pressable absolute left-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-[#01428D]/80 text-white hover:bg-[#01428D] cursor-pointer shadow-md"
+                        className="pressable absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-full bg-[#01428D]/80 text-white hover:bg-[#01428D] cursor-pointer shadow-md"
                       >
                         <CaretLeft size={20} weight="bold" />
                       </button>
@@ -1052,15 +1064,18 @@ export default function GalleryClient() {
                         type="button"
                         onClick={() => stepPreview(1)}
                         aria-label="ผู้เข้าประกวดถัดไป"
-                        className="pressable absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-[#01428D]/80 text-white hover:bg-[#01428D] cursor-pointer shadow-md"
+                        className="pressable absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 inline-flex items-center justify-center rounded-full bg-[#01428D]/80 text-white hover:bg-[#01428D] cursor-pointer shadow-md"
                       >
                         <CaretRight size={20} weight="bold" />
                       </button>
+                      <span className="sm:hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-[#0B2A52]/70 text-white/85 text-[10px] whitespace-nowrap pointer-events-none">
+                        ปัดซ้าย / ขวา เพื่อดูคนถัดไป
+                      </span>
                     </>
                   )}
                 </div>
 
-                <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
+                <div className="p-3.5 sm:p-5 flex items-center justify-between gap-3 shrink-0">
                   <div className="min-w-0">
                     <h3 className="font-display text-lg font-bold text-[#0B2A52] truncate">
                       {displayName(previewContestant)}
@@ -1183,7 +1198,7 @@ export default function GalleryClient() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 16 }}
               transition={{ duration: 0.25, ease: EASE_OUT }}
-              className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 max-w-[94vw] rounded-full bg-[#012E68]/95 backdrop-blur-md text-white px-3.5 py-2 shadow-xl border border-[#41B0FF]/35 flex items-center gap-2.5"
+              className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 w-[calc(100vw-1.5rem)] sm:w-auto max-w-md justify-between rounded-full bg-[#012E68]/95 backdrop-blur-md text-white px-3.5 py-2 min-h-[46px] shadow-xl border border-[#41B0FF]/35 flex items-center gap-2.5"
             >
               {votedContestant ? (
                 <button
@@ -1227,7 +1242,7 @@ export default function GalleryClient() {
               exit={{ opacity: 0, scale: 0.9 }}
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               aria-label="กลับขึ้นด้านบน"
-              className="pressable btn-giraffe fixed bottom-5 right-5 z-30 p-3 rounded-full shadow-lg border border-[#C2E0FA] cursor-pointer"
+              className="pressable btn-giraffe fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-30 w-11 h-11 inline-flex items-center justify-center rounded-full shadow-lg border border-[#C2E0FA] cursor-pointer"
             >
               <ArrowUp size={18} weight="bold" />
             </motion.button>
@@ -1242,8 +1257,10 @@ export default function GalleryClient() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.96 }}
               transition={{ type: "spring", duration: 0.36, bounce: 0.16 }}
-              className={`fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium text-[#F4F9FF] bg-[#0B2A52] border border-white/10 flex items-center gap-2 max-w-[92vw] ${
-                voter ? "bottom-20" : "bottom-5"
+              className={`fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium text-[#F4F9FF] bg-[#0B2A52] border border-white/10 flex items-center gap-2 max-w-[92vw] ${
+                voter
+                  ? "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]"
+                  : "bottom-[max(1.25rem,env(safe-area-inset-bottom))]"
               }`}
             >
               <span

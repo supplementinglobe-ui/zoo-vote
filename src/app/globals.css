@@ -30,15 +30,25 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Ultra-subtle paper grain for editorial surface depth */
-.grain-surface::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Ultra-subtle paper grain for editorial surface depth (desktop only to keep mobile scrolling 60fps) */
+@media (min-width: 640px) {
+  .grain-surface::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 .font-display {
@@ -220,6 +230,8 @@ html {
 
 /* Tactile button physics (Emil Kowalski spec) */
 .pressable {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition:
     transform 150ms var(--ease-out),
     background-color 150ms ease,

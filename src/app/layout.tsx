@@ -23,6 +23,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: "#E3F3FF",
 };
 
@@ -34,7 +35,7 @@ export default function RootLayout({
       lang="th"
       className={`${prompt.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#EEF7FF] text-[#0B2A52] font-sans selection:bg-[#01428D]/15 selection:text-[#01428D]">
+      <body className="min-h-full overflow-x-hidden bg-[#EEF7FF] text-[#0B2A52] font-sans selection:bg-[#01428D]/15 selection:text-[#01428D]">
         {children}
       </body>
     </html>

@@ -161,10 +161,10 @@ function MonsteraCorner({
 }
 
 const WALKERS = [
-  { emoji: "🦒", dir: "right", bottom: "34px", size: "text-6xl", dur: "75s", delay: "-12s" },
-  { emoji: "🐘", dir: "left", bottom: "22px", size: "text-6xl", dur: "95s", delay: "-40s" },
-  { emoji: "🦓", dir: "right", bottom: "16px", size: "text-5xl", dur: "58s", delay: "-33s" },
-  { emoji: "🦏", dir: "left", bottom: "30px", size: "text-5xl", dur: "82s", delay: "-5s" },
+  { emoji: "🦒", dir: "right", bottom: "28px", size: "text-4xl sm:text-6xl", dur: "75s", delay: "-12s" },
+  { emoji: "🐘", dir: "left", bottom: "18px", size: "text-4xl sm:text-6xl", dur: "95s", delay: "-40s" },
+  { emoji: "🦓", dir: "right", bottom: "14px", size: "text-3xl sm:text-5xl", dur: "58s", delay: "-33s" },
+  { emoji: "🦏", dir: "left", bottom: "24px", size: "text-3xl sm:text-5xl", dur: "82s", delay: "-5s" },
 ] as const;
 
 export function ZooBackdrop({ night = false, subtle = false }: { night?: boolean; subtle?: boolean }) {
@@ -219,19 +219,23 @@ export function ZooBackdrop({ night = false, subtle = false }: { night?: boolean
       </svg>
 
       {/* Palms framing the edges */}
-      <div className="absolute bottom-0 -left-10 w-[220px] sm:w-[300px] sway-slow">
+      <div className="absolute bottom-0 -left-10 sm:-left-10 w-[135px] sm:w-[300px] sway-slow">
         <Palm className="w-full h-auto" trunk={c.trunk} leaf={c.leaf} />
       </div>
-      <div className="absolute bottom-0 -right-12 w-[200px] sm:w-[280px] sway" style={{ animationDelay: "-3s" }}>
+      <div className="absolute bottom-0 -right-10 sm:-right-12 w-[125px] sm:w-[280px] sway" style={{ animationDelay: "-3s" }}>
         <Palm className="w-full h-auto" trunk={c.trunk} leaf={c.front} />
       </div>
       <div className="hidden lg:block absolute bottom-0 left-[38%] w-[170px] opacity-60 sway" style={{ animationDelay: "-5s" }}>
         <Palm className="w-full h-auto" trunk={c.trunk} leaf={c.mid} />
       </div>
 
-      {/* Hanging vines */}
-      {(subtle ? VINES.filter((_, idx) => idx % 2 === 0) : VINES).map((v) => (
-        <div key={v.left} className="absolute top-0 vine-sway" style={{ left: v.left, animationDelay: v.delay }}>
+      {/* Hanging vines (fewer on narrow phones to keep sky airy) */}
+      {(subtle ? VINES.filter((_, idx) => idx % 2 === 0) : VINES).map((v, idx) => (
+        <div
+          key={v.left}
+          className={`absolute top-0 vine-sway ${idx % 2 === 1 ? "hidden sm:block" : ""}`}
+          style={{ left: v.left, animationDelay: v.delay }}
+        >
           <Vine length={v.len} color={c.vine} leaf={c.leaf} />
         </div>
       ))}
@@ -239,32 +243,32 @@ export function ZooBackdrop({ night = false, subtle = false }: { night?: boolean
       {!subtle && (
         <>
           {/* Tropical fern/monstera corner canopy */}
-          <div className="absolute -top-4 -left-4 w-[150px] sm:w-[210px] opacity-80 sway-slow">
+          <div className="absolute -top-4 -left-4 w-[105px] sm:w-[210px] opacity-75 sm:opacity-80 sway-slow">
             <MonsteraCorner className="w-full h-auto" fill={c.leaf} rib={c.rib} />
           </div>
-          <div className="absolute -top-4 -right-4 w-[150px] sm:w-[210px] opacity-80 sway-slow" style={{ animationDelay: "-4s" }}>
+          <div className="absolute -top-4 -right-4 w-[105px] sm:w-[210px] opacity-75 sm:opacity-80 sway-slow" style={{ animationDelay: "-4s" }}>
             <MonsteraCorner className="w-full h-auto" fill={c.front} rib={c.rib} flip />
           </div>
 
           {/* Monkey swinging on a vine */}
           <div className="absolute top-0 left-[46%] swing drop-shadow-[0_4px_10px_rgba(1,66,141,0.16)]" style={{ animationDelay: "-1s" }}>
-            <div className="mx-auto w-[2px] h-28 sm:h-36" style={{ background: c.vine }} />
-            <div className="text-4xl sm:text-5xl -mt-2 -ml-[18px]">🐒</div>
+            <div className="mx-auto w-[2px] h-20 sm:h-36" style={{ background: c.vine }} />
+            <div className="text-3xl sm:text-5xl -mt-2 -ml-[14px] sm:-ml-[18px]">🐒</div>
           </div>
 
           {/* Parrot flying across */}
           <div className="absolute top-[18%] left-0 walk-right drop-shadow-[0_4px_10px_rgba(1,66,141,0.16)]" style={{ animationDuration: "38s", animationDelay: "-8s" }}>
-            <div className="flap text-4xl">
+            <div className="flap text-2xl sm:text-4xl">
               <span className="inline-block" style={{ transform: "scaleX(-1)" }}>🦜</span>
             </div>
           </div>
-          <div className="absolute top-[30%] left-0 walk-left drop-shadow-[0_4px_10px_rgba(1,66,141,0.16)]" style={{ animationDuration: "52s", animationDelay: "-30s" }}>
+          <div className="hidden sm:block absolute top-[30%] left-0 walk-left drop-shadow-[0_4px_10px_rgba(1,66,141,0.16)]" style={{ animationDuration: "52s", animationDelay: "-30s" }}>
             <div className="flap text-3xl" style={{ animationDelay: "-0.4s" }}>🕊️</div>
           </div>
 
           {/* Butterflies */}
-          <div className="absolute top-[52%] left-[12%] text-2xl flutter drop-shadow-[0_4px_10px_rgba(1,66,141,0.16)]">🦋</div>
-          <div className="absolute top-[40%] right-[18%] text-xl flutter drop-shadow-[0_4px_10px_rgba(1,66,141,0.16)]" style={{ animationDelay: "-4s", animationDuration: "12s" }}>🦋</div>
+          <div className="absolute top-[52%] left-[12%] text-xl sm:text-2xl flutter drop-shadow-[0_4px_10px_rgba(1,66,141,0.16)]">🦋</div>
+          <div className="hidden sm:block absolute top-[40%] right-[18%] text-xl flutter drop-shadow-[0_4px_10px_rgba(1,66,141,0.16)]" style={{ animationDelay: "-4s", animationDuration: "12s" }}>🦋</div>
 
           {/* Walking wildlife parade */}
           {WALKERS.map((w) => (
@@ -282,14 +286,14 @@ export function ZooBackdrop({ night = false, subtle = false }: { night?: boolean
           ))}
 
           {/* Lion peeking from the bush */}
-          <div className="absolute bottom-6 left-[22%] h-20 overflow-hidden drop-shadow-[0_4px_10px_rgba(1,66,141,0.16)]">
-            <div className="peek text-6xl">🦁</div>
+          <div className="absolute bottom-5 left-[22%] h-14 sm:h-20 overflow-hidden drop-shadow-[0_4px_10px_rgba(1,66,141,0.16)]">
+            <div className="peek text-4xl sm:text-6xl">🦁</div>
           </div>
 
           {/* Foreground leaves + grass */}
-          <LeafCluster className="absolute -bottom-6 -left-6 w-[200px] sm:w-[280px]" fill={c.front} rib={c.rib} />
-          <LeafCluster className="absolute -bottom-6 -right-6 w-[200px] sm:w-[280px]" fill={c.leaf} rib={c.rib} flip />
-          <svg viewBox="0 0 1440 72" preserveAspectRatio="none" className="absolute bottom-0 left-0 w-full h-16">
+          <LeafCluster className="absolute -bottom-5 -left-5 w-[125px] sm:w-[280px]" fill={c.front} rib={c.rib} />
+          <LeafCluster className="absolute -bottom-5 -right-5 w-[125px] sm:w-[280px]" fill={c.leaf} rib={c.rib} flip />
+          <svg viewBox="0 0 1440 72" preserveAspectRatio="none" className="absolute bottom-0 left-0 w-full h-11 sm:h-16">
             <path d={GRASS} fill={c.front} />
           </svg>
         </>
