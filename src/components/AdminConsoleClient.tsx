@@ -27,8 +27,10 @@ import {
   Plus,
   Printer,
   QrCode,
+  Record,
   SignOut,
   SlidersHorizontal,
+  Stop,
   Trash,
   Trophy,
   VideoCamera,
@@ -79,10 +81,18 @@ export default function AdminConsoleClient() {
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [videoBusy, setVideoBusy] = useState(false);
   const [videoError, setVideoError] = useState<string | null>(null);
+  const [recOpen, setRecOpen] = useState(false);
+  const [recActive, setRecActive] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
+  const [recFacing, setRecFacing] = useState<"environment" | "user">("environment");
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
-  const videoCameraRef = useRef<HTMLInputElement>(null);
   const videoGalleryRef = useRef<HTMLInputElement>(null);
+  const liveVideoRef = useRef<HTMLVideoElement>(null);
+  const recStreamRef = useRef<MediaStream | null>(null);
+  const recRecorderRef = useRef<MediaRecorder | null>(null);
+  const recTimerRef = useRef<number | null>(null);
+  const recDiscardRef = useRef(false);
 
   const [voterNames, setVoterNames] = useState("");
   const [voterRole, setVoterRole] = useState<VoterRole>("executive");
@@ -155,7 +165,41 @@ export default function AdminConsoleClient() {
     }
   }
 
+  const stopRecorderCleanup = useCallback(() => {
+    recDiscardRef.current = true;
+    if (recTimerRef.current) {
+      window.clearInterval(recTimerRef.current);
+      recTimerRef.current = null;
+    }
+    if (recRecorderRef.current && recRecorderRef.current.state !== "inactive") {
+      try {
+        recRecorderRef.current.stop();
+      } catch {}
+    }
+    recRecorderRef.current = null;
+    if (recStreamRef.current) {
+      recStreamRef.current.getTracks().forEach((t) => t.stop());
+      recStreamRef.current = null;
+    }
+    if (liveVideoRef.current) {
+      liveVideoRef.current.srcObject = null;
+    }
+    setRecActive(false);
+    setRecOpen(false);
+    setRecSeconds(0);
+  }, []);
+
+  useEffect(() => () => stopRecorderCleanup(), [stopRecorderCleanup]);
+
+  useEffect(() => {
+    if (recOpen && liveVideoRef.current && recStreamRef.current) {
+      liveVideoRef.current.srcObject = recStreamRef.current;
+      void liveVideoRef.current.play().catch(() => {});
+    }
+  }, [recOpen, recFacing]);
+
   function openBooth(c: Contestant) {
+    stopRecorderCleanup();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setBoothTarget(c);
     setCostumeInput(c.costume_name ?? "");
@@ -166,12 +210,174 @@ export default function AdminConsoleClient() {
   }
 
   function closeBooth() {
+    stopRecorderCleanup();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setBoothTarget(null);
     setPendingBlob(null);
     setPreviewUrl(null);
     setPhotoError(null);
     setVideoError(null);
+  }
+
+  async function saveUploadedVideo(file: File, target: Contestant) {
+    setVideoBusy(true);
+    setVideoError(null);
+    try {
+      const ext = file.type.includes("quicktime")
+        ? "mov"
+        : file.type.includes("webm")
+          ? "webm"
+          : "mp4";
+      const pathname = `zoo-videos/c-${target.number}-${Date.now()}.${ext}`;
+      const blob = await uploadBlob(pathname, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/blob-upload",
+      });
+
+      const res = await fetch(`/api/admin/contestants/${target.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ video_url: blob.url, video_path: blob.pathname }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setVideoError(data.error || "บันทึกคลิปไม่สำเร็จ");
+        return;
+      }
+      setBoothTarget((cur) => (cur?.id === target.id ? data.contestant : cur));
+      setContestants((prev) =>
+        prev.map((item) => (item.id === target.id ? data.contestant : item))
+      );
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      notify(`อัปโหลดคลิปหมายเลข ${formatNumber(target.number)} (${mb} MB) แล้ว`);
+      void loadAll();
+    } catch (err) {
+      setVideoError(err instanceof Error ? err.message : "อัปโหลดคลิปไม่สำเร็จ");
+    } finally {
+      setVideoBusy(false);
+    }
+  }
+
+  function pickRecorderMime(): string {
+    if (typeof MediaRecorder === "undefined") return "";
+    const candidates = [
+      "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+    ];
+    return candidates.find((t) => MediaRecorder.isTypeSupported(t)) ?? "";
+  }
+
+  async function openInAppRecorder(facing: "environment" | "user" = recFacing) {
+    setVideoError(null);
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
+      setVideoError("เบราว์เซอร์นี้ไม่รองรับการอัดคลิปในเว็บ กรุณาใช้ปุ่มเลือกคลิปจากเครื่อง");
+      return;
+    }
+
+    if (recStreamRef.current) {
+      recStreamRef.current.getTracks().forEach((t) => t.stop());
+      recStreamRef.current = null;
+    }
+
+    try {
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: facing },
+            width: { ideal: 720 },
+            height: { ideal: 1280 },
+            frameRate: { ideal: 24, max: 30 },
+          },
+          audio: true,
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      }
+      recStreamRef.current = stream;
+      setRecFacing(facing);
+      setRecOpen(true);
+      setRecSeconds(0);
+      if (liveVideoRef.current) {
+        liveVideoRef.current.srcObject = stream;
+        void liveVideoRef.current.play().catch(() => {});
+      }
+    } catch {
+      setVideoError("ไม่สามารถเปิดกล้อง/ไมค์ได้ กรุณาอนุญาตสิทธิ์กล้อง หรือใช้ปุ่มเลือกคลิปจากเครื่อง");
+    }
+  }
+
+  function startInAppRecording() {
+    const stream = recStreamRef.current;
+    const target = boothTarget;
+    if (!stream || !target) return;
+
+    setVideoError(null);
+    recDiscardRef.current = false;
+    const mimeType = pickRecorderMime();
+    const chunks: Blob[] = [];
+    const options: MediaRecorderOptions = {
+      videoBitsPerSecond: 900_000,
+      audioBitsPerSecond: 64_000,
+      ...(mimeType ? { mimeType } : {}),
+    };
+
+    let recorder: MediaRecorder;
+    try {
+      recorder = new MediaRecorder(stream, options);
+    } catch {
+      recorder = new MediaRecorder(stream);
+    }
+    recRecorderRef.current = recorder;
+
+    recorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+    };
+
+    recorder.onstop = () => {
+      if (recTimerRef.current) {
+        window.clearInterval(recTimerRef.current);
+        recTimerRef.current = null;
+      }
+      setRecActive(false);
+      if (recDiscardRef.current || chunks.length === 0) return;
+
+      const finalMime = (recorder.mimeType || mimeType || "video/mp4").split(";")[0];
+      const ext = finalMime.includes("webm") ? "webm" : "mp4";
+      const file = new File(chunks, `clip.${ext}`, { type: finalMime });
+
+      if (recStreamRef.current) {
+        recStreamRef.current.getTracks().forEach((t) => t.stop());
+        recStreamRef.current = null;
+      }
+      setRecOpen(false);
+      setRecSeconds(0);
+      void saveUploadedVideo(file, target);
+    };
+
+    recorder.start(250);
+    setRecActive(true);
+    setRecSeconds(0);
+    const startedAt = Date.now();
+    recTimerRef.current = window.setInterval(() => {
+      const elapsed = Math.min(15, Math.floor((Date.now() - startedAt) / 1000));
+      setRecSeconds(elapsed);
+      if (Date.now() - startedAt >= 15000 && recorder.state === "recording") {
+        recorder.stop();
+      }
+    }, 200);
+  }
+
+  function stopInAppRecording() {
+    if (recRecorderRef.current && recRecorderRef.current.state === "recording") {
+      recRecorderRef.current.stop();
+    }
   }
 
   function readVideoDuration(file: File): Promise<number> {
@@ -198,12 +404,13 @@ export default function AdminConsoleClient() {
     if (!file || !boothTarget) return;
     setVideoError(null);
 
-    if (file.size > 30 * 1024 * 1024) {
-      setVideoError("ไฟล์คลิปใหญ่เกิน 30 MB กรุณาถ่ายให้สั้นลงหรือลดความละเอียด");
+    if (file.size > 12 * 1024 * 1024) {
+      setVideoError(
+        `ไฟล์ใหญ่ ${(file.size / (1024 * 1024)).toFixed(1)} MB (เกิน 12 MB) — แนะนำใช้ปุ่ม "อัดคลิปในเว็บ" เพื่อบีบอัดอัตโนมัติเหลือ ~2 MB`
+      );
       return;
     }
 
-    setVideoBusy(true);
     try {
       const duration = await readVideoDuration(file);
       if (duration > 15.5) {
@@ -212,38 +419,9 @@ export default function AdminConsoleClient() {
         );
         return;
       }
-
-      const ext = file.type.includes("quicktime")
-        ? "mov"
-        : file.type.includes("webm")
-          ? "webm"
-          : "mp4";
-      const pathname = `zoo-videos/c-${boothTarget.number}-${Date.now()}.${ext}`;
-      const blob = await uploadBlob(pathname, file, {
-        access: "public",
-        handleUploadUrl: "/api/admin/blob-upload",
-      });
-
-      const res = await fetch(`/api/admin/contestants/${boothTarget.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ video_url: blob.url, video_path: blob.pathname }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setVideoError(data.error || "บันทึกคลิปไม่สำเร็จ");
-        return;
-      }
-      setBoothTarget(data.contestant);
-      setContestants((prev) =>
-        prev.map((item) => (item.id === boothTarget.id ? data.contestant : item))
-      );
-      notify(`อัปโหลดคลิปหมายเลข ${formatNumber(boothTarget.number)} แล้ว`);
-      void loadAll();
+      await saveUploadedVideo(file, boothTarget);
     } catch (err) {
-      setVideoError(err instanceof Error ? err.message : "อัปโหลดคลิปไม่สำเร็จ");
-    } finally {
-      setVideoBusy(false);
+      setVideoError(err instanceof Error ? err.message : "อ่านไฟล์วิดีโอไม่สำเร็จ");
     }
   }
 
@@ -1889,14 +2067,14 @@ export default function AdminConsoleClient() {
                   </button>
                 </div>
 
-                {/* Short Intro Video Section (<= 15s, direct upload to Vercel Blob) */}
+                {/* Short Intro Video Section (<= 15s, auto-compressed in-app recorder ~1.8 MB) */}
                 <div className="pt-3 border-t border-[#D6E4F2] space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#01428D]">
                       <VideoCamera size={15} weight="fill" />
-                      คลิปแนะนำตัวสั้นๆ (ไม่เกิน 15 วินาที)
+                      คลิปแนะนำตัว (≤15 วิ · บีบอัดอัตโนมัติ)
                     </span>
-                    {boothTarget.video_url && (
+                    {boothTarget.video_url && !recOpen && (
                       <button
                         type="button"
                         disabled={videoBusy}
@@ -1908,51 +2086,116 @@ export default function AdminConsoleClient() {
                     )}
                   </div>
 
-                  {boothTarget.video_url && (
-                    <video
-                      src={boothTarget.video_url}
-                      controls
-                      playsInline
-                      className="w-full max-h-48 rounded-xl bg-[#021A38] border border-[#D6E4F2]"
-                    />
+                  {recOpen ? (
+                    <div className="space-y-2">
+                      <div className="relative aspect-[3/4] max-h-64 w-full rounded-xl overflow-hidden bg-[#021A38] border border-[#C2E0FA]">
+                        <video
+                          ref={liveVideoRef}
+                          autoPlay
+                          muted
+                          playsInline
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#021A38]/80 text-white font-mono text-xs font-bold tabular-nums">
+                          {recActive && (
+                            <span className="w-2 h-2 rounded-full bg-[#F87171] animate-pulse" />
+                          )}
+                          {String(recSeconds).padStart(2, "0")} / 15 วิ
+                        </div>
+                        {!recActive && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void openInAppRecorder(
+                                recFacing === "environment" ? "user" : "environment"
+                              )
+                            }
+                            aria-label="สลับกล้องหน้าหลัง"
+                            className="pressable absolute top-2.5 right-2.5 p-2 rounded-full bg-[#021A38]/75 text-white hover:bg-[#021A38] cursor-pointer"
+                          >
+                            <ArrowsClockwise size={16} />
+                          </button>
+                        )}
+                        <div className="absolute bottom-0 inset-x-0 h-1 bg-white/20">
+                          <div
+                            className="h-full bg-[#F37021] transition-[width] duration-200"
+                            style={{ width: `${(recSeconds / 15) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2">
+                        {!recActive ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={stopRecorderCleanup}
+                              className="pressable btn-giraffe py-2 px-3 rounded-full border border-[#D6E4F2] font-display text-xs font-medium cursor-pointer"
+                            >
+                              ปิดกล้อง
+                            </button>
+                            <button
+                              type="button"
+                              onClick={startInAppRecording}
+                              className="pressable py-2 px-3 rounded-full bg-[#B42318] text-white font-display text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                            >
+                              <Record size={15} weight="fill" />
+                              เริ่มอัดคลิป
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={stopInAppRecording}
+                            className="pressable col-span-2 py-2.5 px-4 rounded-full bg-[#B42318] text-white font-display text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+                          >
+                            <Stop size={16} weight="fill" />
+                            หยุดอัดและอัปโหลดทันที ({15 - recSeconds} วิ)
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      {boothTarget.video_url && (
+                        <video
+                          src={boothTarget.video_url}
+                          controls
+                          playsInline
+                          className="w-full max-h-48 rounded-xl bg-[#021A38] border border-[#D6E4F2]"
+                        />
+                      )}
+
+                      <input
+                        ref={videoGalleryRef}
+                        type="file"
+                        accept="video/*"
+                        className="hidden"
+                        onChange={handleVideoPick}
+                      />
+
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          disabled={videoBusy}
+                          onClick={() => void openInAppRecorder("environment")}
+                          className="pressable btn-zebra py-2 px-3 rounded-full font-display text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                        >
+                          <VideoCamera size={15} />
+                          {videoBusy ? "กำลังอัปโหลด..." : "อัดคลิปในเว็บ"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={videoBusy}
+                          onClick={() => videoGalleryRef.current?.click()}
+                          className="pressable btn-giraffe py-2 px-3 rounded-full border border-[#D6E4F2] font-display text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                        >
+                          <FilmStrip size={15} />
+                          เลือกจากเครื่อง
+                        </button>
+                      </div>
+                    </>
                   )}
-
-                  <input
-                    ref={videoCameraRef}
-                    type="file"
-                    accept="video/*"
-                    capture="environment"
-                    className="hidden"
-                    onChange={handleVideoPick}
-                  />
-                  <input
-                    ref={videoGalleryRef}
-                    type="file"
-                    accept="video/*"
-                    className="hidden"
-                    onChange={handleVideoPick}
-                  />
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      disabled={videoBusy}
-                      onClick={() => videoCameraRef.current?.click()}
-                      className="pressable btn-zebra py-2 px-3 rounded-full font-display text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
-                    >
-                      <VideoCamera size={15} />
-                      {videoBusy ? "กำลังอัปโหลด..." : "อัดคลิป (≤15 วิ)"}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={videoBusy}
-                      onClick={() => videoGalleryRef.current?.click()}
-                      className="pressable btn-giraffe py-2 px-3 rounded-full border border-[#D6E4F2] font-display text-xs font-medium inline-flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
-                    >
-                      <FilmStrip size={15} />
-                      เลือกคลิปจากเครื่อง
-                    </button>
-                  </div>
 
                   {videoError && <p className="text-xs text-[#B42318] font-medium">{videoError}</p>}
                 </div>

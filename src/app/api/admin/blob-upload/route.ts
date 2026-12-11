@@ -22,7 +22,7 @@ export async function POST(req: Request) {
         }
         return {
           allowedContentTypes: VIDEO_TYPES,
-          maximumSizeInBytes: 30 * 1024 * 1024,
+          maximumSizeInBytes: 15 * 1024 * 1024,
           addRandomSuffix: true,
         };
       },
