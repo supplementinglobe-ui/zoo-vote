@@ -1,26 +1,392 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: "DB Heavent", var(--font-body), "Prompt", sans-serif;
+  --font-display: "DB Heavent", var(--font-body), "Prompt", sans-serif;
+  --font-mono: var(--font-mono), "JetBrains Mono", monospace;
+
+  --color-canvas: #EEF7FF;
+  --color-surface: #FFFFFF;
+  --color-ink: #0B2A52;
+  --color-muted: #384863;
+  --color-hairline: #C2E0FA;
+  --color-accent: #01428D;
+  --color-accent-hover: #013573;
+  --color-accent-tint: #E3F1FF;
+  --color-danger: #B42318;
+  --color-stage: #012859;
+  --color-stage-surface: #01397D;
+  --color-stage-mint: #41B0FF;
+  --color-stage-gold: #F37021;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+}
+
+/* Ultra-subtle paper grain for editorial surface depth */
+.grain-surface::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.font-display {
+  font-family: "DB Heavent", var(--font-body), "Prompt", sans-serif;
+}
+
+/* ===== Animal-pattern buttons in IN GLOBE brand colors ===== */
+.btn-leopard,
+.btn-zebra {
+  color: #fff;
+  background-color: #01428D;
+  transition:
+    transform 150ms var(--ease-out),
+    filter 150ms ease,
+    background-position 600ms var(--ease-out);
+}
+.btn-leopard {
+  background-image:
+    radial-gradient(circle at 25% 30%, transparent 0 3px, rgba(160, 215, 255, 0.45) 3.5px 5.5px, transparent 6px),
+    radial-gradient(circle at 72% 72%, rgba(65, 176, 255, 0.25) 0 2.5px, rgba(160, 215, 255, 0.45) 3px 5px, transparent 5.5px),
+    linear-gradient(100deg, #01428D 0%, #0F6CD1 100%);
+  background-size: 30px 26px, 30px 26px, 100% 100%;
+  background-position: 0 0, 0 0, 0 0;
+}
+.btn-zebra {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='40'%3E%3Cpath d='M-8 10 Q 8 2 22 12 T 56 8 L 56 17 Q 36 22 22 19 T -8 18 Z' fill='rgba(160,215,255,0.28)'/%3E%3Cpath d='M-8 29 Q 12 22 28 31 T 56 27 L 56 35 Q 34 40 20 36 T -8 37 Z' fill='rgba(65,176,255,0.22)'/%3E%3C/svg%3E"),
+    linear-gradient(100deg, #01428D 0%, #1173DA 100%);
+  background-size: 56px 40px, 100% 100%;
+  background-position: 0 0, 0 0;
+}
+.btn-leopard:hover:not(:disabled) {
+  filter: brightness(0.92);
+  background-position: 14px 8px, 14px 8px, 0 0;
+}
+.btn-zebra:hover:not(:disabled) {
+  filter: brightness(0.92);
+  background-position: 14px 8px, 0 0;
+}
+.btn-giraffe {
+  color: #01428D;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='%23D8EEFF'%3E%3Cpath d='M3 3h22l4 8-5 14H5L2 14z'/%3E%3Cpath d='M33 2h24l1 18-9 6H35l-4-10z'/%3E%3Cpath d='M4 31h18l6 7-2 18H6l-3-10z'/%3E%3Cpath d='M34 32h14l9 4 1 20H36l-6-12z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 40px 40px;
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    background-position 600ms var(--ease-out);
+}
+.btn-giraffe:hover:not(:disabled) {
+  background-color: #EDF7FF;
+  background-position: 12px 8px;
+}
+
+/* ===== Rank animal patterns (1 lion → 10 penguin) ===== */
+.pat-lion {
+  background:
+    radial-gradient(circle, #FFD89A 0 34%, transparent 35%),
+    repeating-conic-gradient(#F37021 0 9deg, #B9470C 9deg 14deg, #F9A23B 14deg 20deg);
+}
+.pat-elephant {
+  background-color: #8C9AAB;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='36'%3E%3Cpath d='M0 8 Q 14 4 24 9 T 48 7 M0 20 Q 16 25 28 19 T 48 22 M6 31 Q 20 27 36 32 T 48 29' fill='none' stroke='rgba(36,49,68,0.28)' stroke-width='1.4'/%3E%3Cpath d='M12 0 Q 16 14 11 26 T 14 36 M34 0 Q 30 12 35 24 T 32 36' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 36px 28px;
+}
+.pat-tiger {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' fill='%23F28C28'/%3E%3Cpath d='M0 6C12 10 20 4 34 10C22 9 12 14 0 12ZM60 24C46 28 38 20 22 27C36 25 46 32 60 30ZM0 40C14 44 24 36 40 44C26 42 14 48 0 46ZM60 52C50 55 44 50 32 56C44 55 52 60 60 58Z' fill='%23161616'/%3E%3C/svg%3E");
+  background-size: 36px 36px;
+}
+.pat-leopard {
+  background-color: #E8B04A;
+  background-image:
+    radial-gradient(circle at 25% 30%, transparent 0 4px, #3B2410 4.5px 7px, transparent 7.5px),
+    radial-gradient(circle at 75% 70%, #8A5A1E 0 3px, #3B2410 3.5px 6px, transparent 6.5px),
+    radial-gradient(circle at 70% 18%, #2A1A0A 0 2px, transparent 2.5px);
+  background-size: 34px 30px;
+}
+.pat-zebra {
+  background-color: #FFFFFF;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42'%3E%3Cpath d='M-6 7 Q 8 1 21 9 T 48 6 L 48 14 Q 32 18 19 14 T -6 15 Z M-6 26 Q 10 20 24 28 T 48 25 L 48 33 Q 30 37 18 32 T -6 34 Z' fill='%23111418'/%3E%3C/svg%3E");
+  background-size: 42px 42px;
+}
+.pat-giraffe {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' fill='%23F7E2B0'/%3E%3Cg fill='%23C46F25'%3E%3Cpath d='M3 3h22l4 8-5 14H5L2 14z'/%3E%3Cpath d='M33 2h24l1 18-9 6H35l-4-10z'/%3E%3Cpath d='M4 31h18l6 7-2 18H6l-3-10z'/%3E%3Cpath d='M34 32h14l9 4 1 20H36l-6-12z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 34px 34px;
+}
+.pat-panda {
+  background-color: #fff;
+  background-image:
+    radial-gradient(circle at 25% 30%, #111 0 9px, transparent 9.5px),
+    radial-gradient(circle at 75% 75%, #111 0 6px, transparent 6.5px);
+  background-size: 40px 40px;
+}
+.pat-flamingo {
+  background-color: #F48FB1;
+  background-image:
+    radial-gradient(circle at 50% 0, transparent 0 8px, #FBC2D7 8.5px 10px, transparent 10.5px),
+    radial-gradient(circle at 50% 0, transparent 0 8px, #E86A97 8.5px 10px, transparent 10.5px);
+  background-size: 20px 12px;
+  background-position: 0 0, 10px 6px;
+}
+.pat-parrot {
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0 2px, transparent 2px 8px),
+    linear-gradient(135deg, #E53935 0 25%, #FDD835 25% 45%, #1E88E5 45% 70%, #43A047 70%);
+}
+.pat-penguin {
+  background:
+    radial-gradient(ellipse at 50% 100%, #F9A825 0 12%, transparent 13%),
+    linear-gradient(90deg, #14181F 0 26%, #fff 26% 74%, #14181F 74%);
+}
+
+/* ===== Living zoo backdrop motion ===== */
+@keyframes sway {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+@keyframes swing {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+@keyframes walkRight {
+  from { transform: translateX(-20vw); }
+  to { transform: translateX(120vw); }
+}
+@keyframes walkLeft {
+  from { transform: translateX(120vw); }
+  to { transform: translateX(-20vw); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes flap {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-18px) rotate(6deg); }
+}
+@keyframes flutter {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(40px, -30px) rotate(12deg); }
+  50% { transform: translate(90px, 10px) rotate(-8deg); }
+  75% { transform: translate(30px, 30px) rotate(10deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+@keyframes peek {
+  0%, 70%, 100% { transform: translateY(100%); }
+  78%, 92% { transform: translateY(8%); }
+}
+@keyframes roarIn {
+  0% { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+  60% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes firefly {
+  0%, 100% { opacity: 0.2; transform: translate3d(0, 0, 0) scale(0.85); }
+  50% { opacity: 0.95; transform: translate3d(12px, -16px, 0) scale(1.2); }
+}
+.sway { transform-origin: 50% 100%; animation: sway 7s ease-in-out infinite; }
+.sway-slow { transform-origin: 50% 100%; animation: sway 11s ease-in-out infinite; }
+.vine-sway { transform-origin: 50% 0; animation: sway 9s ease-in-out infinite; }
+.swing { transform-origin: 50% 0; animation: swing 3.6s ease-in-out infinite; }
+.walk-right { animation: walkRight linear infinite; }
+.walk-left { animation: walkLeft linear infinite; }
+.bob { animation: bob 0.7s ease-in-out infinite; }
+.flap { animation: flap 1.4s ease-in-out infinite; }
+.flutter { animation: flutter 9s ease-in-out infinite; }
+.peek { animation: peek 14s var(--ease-out) infinite; }
+.roar-in { animation: roarIn 700ms var(--ease-out) both; }
+.firefly { animation: firefly 4.5s ease-in-out infinite; }
+
+.font-mono {
+  font-family: var(--font-mono), "JetBrains Mono", monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tactile button physics (Emil Kowalski spec) */
+.pressable {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease,
+    background-position 600ms var(--ease-out);
+}
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Entry animation starting from 0.96 (never scale(0)) */
+.modal-backdrop {
+  opacity: 1;
+  transition: opacity 180ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.modal-panel {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 220ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+}
+
+.drawer-sheet {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 200ms var(--ease-drawer),
+    transform 260ms var(--ease-drawer);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* Touch-safe pointer-only hover zoom */
+.photo-zoom {
+  transition: transform 320ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .photo-zoom {
+    transform: scale(1.03);
+  }
+}
+
+/* Stage reveal transition */
+.stage-card-enter {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity 360ms var(--ease-out),
+    transform 420ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+
+@keyframes ambientDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2%, 3%, 0) scale(1.06);
+  }
+}
+
+@keyframes zooMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(4deg);
+  }
+}
+
+@keyframes floatAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(6px, -8px, 0) rotate(-5deg);
+  }
+}
+
+.ambient-glow {
+  animation: ambientDrift 12s ease-in-out infinite;
+}
+
+.zoo-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: zooMarquee 26s linear infinite;
+}
+.zoo-marquee:hover .zoo-marquee-track {
+  animation-play-state: paused;
+}
+
+.float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.float-alt {
+  animation: floatAlt 7.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-glow,
+  .zoo-marquee-track,
+  .float-slow,
+  .float-alt,
+  .sway,
+  .sway-slow,
+  .vine-sway,
+  .swing,
+  .walk-right,
+  .walk-left,
+  .bob,
+  .flap,
+  .flutter,
+  .peek,
+  .roar-in,
+  .firefly {
+    animation: none !important;
+  }
+  .pressable,
+  .modal-panel,
+  .drawer-sheet,
+  .photo-zoom,
+  .stage-card-enter {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .grain-surface::before,
+  .no-print {
+    display: none !important;
+  }
 }
